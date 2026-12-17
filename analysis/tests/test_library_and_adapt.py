@@ -157,18 +157,23 @@ def test_adaptation_warns_when_counts_are_not_musical(reference, library):
     no_beats = analyze(reference, load("rehearsal_correct.pose.json"), None)
     assert no_beats["timing_basis"]["method"] == "unavailable"
     p = propose_adaptation(reference, no_beats, 17, 20, library)
-    assert p["warnings"] and "1-second" in p["warnings"][0]
+    assert len(p["warnings"]) == 1 and "1-second" in p["warnings"][0]
+    # The warning must not block the proposal: a move is still offered.
+    assert p["selected"] is not None and p["preview"] is not None
+    assert p["no_match_reason"] is None
+
+
+def test_adaptation_warns_when_rehearsal_offset_is_unknown(reference, library, timing):
+    """Beats known, rehearsal offset unknown -> move still fitted to the beats, with a warning."""
+    no_offset = {k: v for k, v in timing.items() if k not in ("rehearsal_offset_sec", "offset_method")}
+    a = analyze(reference, load("rehearsal_correct.pose.json"), no_offset)
+    assert a["timing_basis"]["method"] != "unavailable"
+    assert a["timing_basis"]["offset_method"] == "motion_estimate"
+    p = propose_adaptation(reference, a, 17, 20, library)
+    assert len(p["warnings"]) == 1 and "offset is unknown" in p["warnings"][0]
+    assert p["selected"] is not None and p["preview"] is not None
+    assert p["no_match_reason"] is None
 
 
 def test_adaptation_with_beats_has_no_warning(proposal):
     assert proposal["warnings"] == []
-
-def test_adaptation_warns_when_music_offset_is_unknown(reference, library):
-    timing = {"bpm": 100, "first_beat_sec": 1.0}
-    result = analyze(reference, load("rehearsal_correct.pose.json"), timing)
-
-    assert result["timing_basis"]["timing_available"] is False
-
-    proposal = propose_adaptation(reference, result, 17, 20, library)
-    assert proposal["warnings"]
-    assert "music offset is unknown" in proposal["warnings"][0]
