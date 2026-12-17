@@ -4,7 +4,7 @@ import DualPlayer from './DualPlayer.jsx'
 import FeedbackList from './FeedbackList.jsx'
 import ScoreCards from './ScoreCards.jsx'
 
-export default function ResultsScreen({ result, coaching, poses, videos, text, onFlag, busy }) {
+export default function ResultsScreen({ result, coaching, coachingFailed, poses, videos, text, onFlag, busy }) {
   const [current, setCurrent] = useState(null)
   const [seek, setSeek] = useState(null)
   const [flagging, setFlagging] = useState(false)
@@ -67,7 +67,7 @@ export default function ResultsScreen({ result, coaching, poses, videos, text, o
         </div>
       </section>
 
-      <FeedbackList coaching={coaching} text={text} onCount={(n) => { const c = counts.find((x) => x.count === n); if (c) goTo(c) }} />
+      {!coachingFailed && <FeedbackList coaching={coaching} text={text} onCount={(n) => { const c = counts.find((x) => x.count === n); if (c) goTo(c) }} />}
 
       {result.warnings?.length > 0 && (
         <section className="card warnings">

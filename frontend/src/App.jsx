@@ -20,15 +20,18 @@ export default function App({ client: injectedClient }) {
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [busyMessage, setBusyMessage] = useState(null)
   const [run, setRun] = useState(null) // { jobId, result, poses, videos, isSample, timing }
   const [coaching, setCoaching] = useState(null)
   const [adaptation, setAdaptation] = useState(null)
   const [decision, setDecision] = useState(null)
   const [practiceResult, setPracticeResult] = useState(null)
   const abortRef = useRef(null)
+  const actionRef = useRef(null)
+  const [coachingFailed, setCoachingFailed] = useState(false)
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
-    // Make error messages visible when an action fails.
+  // Make error messages visible when an action fails.
   useEffect(() => {
     if (error) {
       document.querySelector('.error-banner')?.scrollIntoView?.({
@@ -43,18 +46,20 @@ export default function App({ client: injectedClient }) {
     if (!run) return
     let alive = true
     setCoaching(null)
-    client.coaching(run.jobId, lang).then((c) => alive && setCoaching(c)).catch((e) => alive && setError(e))
+    setCoachingFailed(false)
+    client.coaching(run.jobId, lang).then((c) => alive && setCoaching(c)).catch((e) => { if (alive) { setCoachingFailed(true); setError(e) } })
     return () => { alive = false }
   }, [run, lang, client])
 
-  const fail = (e) => {
+  const fail = (e, signal) => {
+    if (signal.aborted) return
     if (e?.name === 'AbortError') return setScreen('upload')
     setError(e)
     setScreen((s) => (s === 'processing' ? 'upload' : s))
   }
 
   const begin = () => {
-    abortRef.current?.abort()
+    if (abortRef.current && !abortRef.current.signal.aborted) return null
     abortRef.current = new AbortController()
     setError(null)
     setProgress(null)
@@ -64,74 +69,131 @@ export default function App({ client: injectedClient }) {
 
   const startSample = useCallback(async (name) => {
     const signal = begin()
+    if (!signal) return
     setSteps(['queued', 'running', 'completed'])
     try {
       setStage('queued')
       const poses = await loadSamplePoses(name)
-      const { jobId, result } = await client.runAnalysis({ sample: name }, { onStage: setStage, signal })
+      if (signal.aborted) return
+      const { jobId, result } = await client.runAnalysis({ sample: name }, { onStage: (s) => { if (!signal.aborted) setStage(s) }, signal })
+      if (signal.aborted) return
       setRun({ jobId, result, poses, videos: null, isSample: true })
       setAdaptation(null)
       setPracticeResult(null)
       setScreen('results')
-    } catch (e) { fail(e) }
+    } catch (e) { fail(e, signal) } finally {
+      if (abortRef.current?.signal === signal) abortRef.current = null
+    }
   }, [client])
 
   const startAnalyse = useCallback(async ({ files, timing, useMusic }) => {
     const signal = begin()
+    if (!signal) return
     setSteps(undefined)
     try {
       setStage('extracting_reference')
-      const reference = await extractPosesFromFile(files.reference, { onProgress: setProgress, signal })
-      setStage('extracting_rehearsal')
-      const rehearsal = await extractPosesFromFile(files.rehearsal, { onProgress: setProgress, signal })
+      const reference = await extractPosesFromFile(files.reference, { onProgress: (p) => { if (!signal.aborted) setProgress(p) }, signal })
+      if (signal.aborted) return
       setProgress(null)
-      const inputs = { referencePose: reference, rehearsalPose: rehearsal,
-        referenceVideo: useMusic ? files.reference : undefined, rehearsalVideo: useMusic ? files.rehearsal : undefined }
-      const { jobId, result } = await client.runAnalysis({ inputs, timing }, { onStage: setStage, signal })
+      setStage('extracting_rehearsal')
+      const rehearsal = await extractPosesFromFile(files.rehearsal, { onProgress: (p) => { if (!signal.aborted) setProgress(p) }, signal })
+      if (signal.aborted) return
+      setProgress(null)
+      const inputs = {
+        referencePose: reference, rehearsalPose: rehearsal,
+        referenceVideo: useMusic ? files.reference : undefined, rehearsalVideo: useMusic ? files.rehearsal : undefined
+      }
+      const { jobId, result } = await client.runAnalysis({ inputs, timing }, { onStage: (s) => { if (!signal.aborted) setStage(s) }, signal })
+      if (signal.aborted) return
       const videos = { reference: URL.createObjectURL(files.reference), rehearsal: URL.createObjectURL(files.rehearsal) }
       setRun({ jobId, result, poses: { reference, rehearsal }, videos, isSample: false, timing, useMusic })
       setAdaptation(null)
       setPracticeResult(null)
       setScreen('results')
-    } catch (e) { fail(e) }
+    } catch (e) { fail(e, signal) } finally {
+      if (abortRef.current?.signal === signal) abortRef.current = null
+    }
   }, [client])
 
+  const beginAction = () => {
+    if (actionRef.current) return null
+    const controller = new AbortController()
+    actionRef.current = controller
+    return controller
+  }
+
+  const finishAction = (controller) => {
+    if (actionRef.current !== controller) return
+    actionRef.current = null
+    setBusy(false)
+    setBusyMessage(null)
+    setProgress(null)
+  }
+
   const flag = async (start, end) => {
+    const controller = beginAction()
+    if (!controller) return
+    const signal = controller.signal
     setBusy(true)
+    setBusyMessage('findingMove')
     setError(null)
     try {
       const a = await client.adapt(run.jobId, start, end, lang)
+      if (signal.aborted) return
       setAdaptation(a)
       setDecision(a.status || 'proposed')
       setPracticeResult(null)
       setScreen('adapt')
-    } catch (e) { setError(e) } finally { setBusy(false) }
+    } catch (e) { if (!signal.aborted) setError(e) } finally { finishAction(controller) }
   }
 
   const decide = async (d) => {
+    const controller = beginAction()
+    if (!controller) return
+    const signal = controller.signal
     setBusy(true)
+    setError(null)
+    setBusyMessage('savingDecision')
     try {
       const r = await client.decide(adaptation.adaptation_id, d)
+      if (signal.aborted) return
       setDecision(r.status)
-    } catch (e) { setError(e) } finally { setBusy(false) }
+    } catch (e) { if (!signal.aborted) setError(e) } finally { finishAction(controller) }
   }
 
   const practise = async ({ sample, file }) => {
+    const controller = beginAction()
+    if (!controller) return
+    const signal = controller.signal
     setBusy(true)
+    setBusyMessage('processingPractice')
+    setProgress(null)
     setError(null)
     try {
       let args = { adaptationId: adaptation.adaptation_id, sample: Boolean(sample) }
       if (file) {
-        const rehearsalPose = await extractPosesFromFile(file, { onProgress: setProgress })
+        const rehearsalPose = await extractPosesFromFile(file, { onProgress: (p) => { if (!signal.aborted) setProgress(p) }, signal })
+        if (signal.aborted) return
+        setProgress(null)
         args = { ...args, inputs: { rehearsalPose, rehearsalVideo: run.useMusic ? file : undefined }, timing: run.timing }
       }
-      const { result } = await client.runPractice(args, { onStage: setStage })
+      const { result } = await client.runPractice(args, { onStage: (s) => { if (!signal.aborted) setStage(s) }, signal })
+      if (signal.aborted) return
       setPracticeResult(result)
-    } catch (e) { setError(e) } finally { setBusy(false) }
+    } catch (e) { if (!signal.aborted) setError(e) } finally { finishAction(controller) }
   }
 
   const reset = () => {
     abortRef.current?.abort()
+    abortRef.current = null
+    actionRef.current?.abort()
+    actionRef.current = null
+    setBusy(false)
+    setBusyMessage(null)
+    setProgress(null)
+    setCoaching(null)
+    setCoachingFailed(false)
+    setDecision(null)
     if (run?.videos) Object.values(run.videos).forEach((u) => URL.revokeObjectURL(u))
     setRun(null)
     setAdaptation(null)
@@ -164,22 +226,32 @@ export default function App({ client: injectedClient }) {
           <p className="sample-banner" role="note">{client.mode === 'mock' ? text.sampleBanner : text.sampleBannerApi}</p>
         )}
         {errorText && <p className="error-banner" role="alert">{errorText}</p>}
+        {busy && busyMessage && (
+          <div className="loading-status" role="status">
+            <span className="spinner" aria-hidden="true" />
+            <span>{text[busyMessage]}</span>
+            {busyMessage === 'processingPractice' &&
+              progress != null && (
+                <span>{Math.round(progress * 100)}%</span>
+              )}
+          </div>
+        )}
 
         {screen === 'upload' && <UploadScreen text={text} mode={client.mode} onAnalyse={startAnalyse} onSample={startSample} />}
         {screen === 'processing' && (
-          <ProcessingScreen stage={stage} progress={progress} text={text} onCancel={() => { abortRef.current?.abort(); setScreen('upload') }}
+          <ProcessingScreen stage={stage} progress={progress} text={text} onCancel={reset}
             steps={steps} />
         )}
         {screen === 'results' && run && (
-          <ResultsScreen result={run.result} coaching={coaching} poses={run.poses} videos={run.videos} text={text} onFlag={flag} busy={busy} />
+          <ResultsScreen result={run.result} coaching={coaching} coachingFailed={coachingFailed} poses={run.poses} videos={run.videos} text={text} onFlag={flag} busy={busy} />
         )}
         {screen === 'adapt' && adaptation && (
           <AdaptScreen adaptation={adaptation} lang={lang} text={text} decision={decision} busy={busy}
-            onDecision={decide} onPractice={() => setScreen('practice')} onBack={() => setScreen('results')} />
+            onDecision={decide} onPractice={() => setScreen('practice')} onBack={() => { if (!actionRef.current) setScreen('results') }} />
         )}
         {screen === 'practice' && adaptation && (
           <PracticeScreen mode={client.mode} isSample={isSample} text={text} onRun={practise} busy={busy}
-            practiceResult={practiceResult} originalResult={run.result} adaptation={adaptation} onBack={() => setScreen('adapt')} />
+            practiceResult={practiceResult} originalResult={run.result} adaptation={adaptation} onBack={() => { if (!actionRef.current) setScreen('adapt') }} />
         )}
       </main>
 

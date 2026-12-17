@@ -6,6 +6,12 @@ export const LANGUAGES = [
 ]
 
 const en = {
+  loadingCoaching: 'Preparing your coaching tips...',
+  processingPractice: 'Analysing your practice...',
+  findingMove: 'Finding a simpler move...',
+  savingDecision: 'Saving your choice...',
+  processingTitle: 'Analysing your rehearsal',
+  pleaseWait: 'Please wait a moment.',
   tagline: 'Your sangeet dance coach - and when a step is too hard, the dance adapts to you.',
   language: 'Language',
   sampleBanner: 'Sample data: synthetic stick figures, analysed earlier by the real TaalMel engine. Not a live recording.',
@@ -107,6 +113,12 @@ const en = {
 
 const hi = {
   ...en,
+  loadingCoaching: 'आपके लिए सुझाव तैयार किए जा रहे हैं...',
+  processingPractice: 'आपके अभ्यास का विश्लेषण हो रहा है...',
+  findingMove: 'आसान डांस स्टेप खोजा जा रहा है...',
+  savingDecision: 'आपकी पसंद सेव हो रही है...',
+  processingTitle: 'आपके डांस का विश्लेषण हो रहा है',
+  pleaseWait: 'कृपया थोड़ा इंतज़ार करें।',
   tagline: 'आपका संगीत डांस कोच - और जब कोई स्टेप बहुत कठिन हो, तो डांस आपके हिसाब से बदल जाता है।',
   language: 'भाषा',
   sampleBanner: 'सैंपल डेटा: बनावटी स्टिक फ़िगर, जिनका विश्लेषण असली TaalMel इंजन ने पहले किया था। यह लाइव रिकॉर्डिंग नहीं है।',
