@@ -125,12 +125,12 @@ def template_coaching(result: dict, lang: str, t: dict) -> dict:
         summary = t["summary"]["no_score"]
     else:
         timing = s.get("timing_score")
-        timing_part = t["timing_part"].format(timing=round(timing)) if timing is not None else ""
+        timing_part = t["timing_part"].format(timing=int(timing + 0.5)) if timing is not None else ""
         focus = [str(c["count"]) for _, c in sorted(ranked[:3], key=lambda x: x[1]["count"])]
         level = "great" if posture >= 90 and (timing is None or timing >= 80) else ("good" if posture >= 70 else "work")
         if level != "great" and not focus:
             level = "great"
-        summary = t["summary"][level].format(posture=round(posture), timing_part=timing_part,
+        summary = t["summary"][level].format(posture=int(posture + 0.5), timing_part=timing_part,
                                              focus_counts=", ".join(focus))
         if not ranked:
             summary += " " + t["no_issues"]

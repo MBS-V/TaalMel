@@ -135,3 +135,15 @@ def test_adaptation_explanation_steps_come_from_library_not_model(local_app):
     assert exp["source"] == "bedrock"
     lib_steps = prop["selected"]["coaching"]["hi"]
     assert [s["text"] for s in exp["steps"]] == lib_steps
+@pytest.mark.parametrize("lang", ["en", "hi"])
+def test_late_rehearsal_score_rounding(client, lang):
+    jid = run_job(client, "rehearsal_late")
+
+    status, out = client.call(
+        "POST",
+        client.s("/coach"),
+        {"job_id": jid, "language": lang}
+    )
+
+    assert status == 200
+    assert "1/100" in out["summary"]
