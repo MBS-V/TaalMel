@@ -8,6 +8,7 @@ from taalmel_analysis.adapt import (AdaptationInputError, fit_move, propose_adap
 from taalmel_analysis.compare import analyze
 from taalmel_analysis.library import LibraryError, angles_dict, parse_move
 from taalmel_analysis.pose_io import parse_pose
+from analysis_fixtures import load
 
 
 # ---------------- library ----------------
@@ -149,3 +150,25 @@ def test_stub_is_clearly_labelled():
     assert r["is_stub"] is True
     assert r["source"]["is_sample_data"] is True
     assert "STUB" in r["warnings"][0]
+
+
+def test_adaptation_warns_when_counts_are_not_musical(reference, library):
+    """No beat info -> counts are 1-second segments; the proposal must say so."""
+    no_beats = analyze(reference, load("rehearsal_correct.pose.json"), None)
+    assert no_beats["timing_basis"]["method"] == "unavailable"
+    p = propose_adaptation(reference, no_beats, 17, 20, library)
+    assert p["warnings"] and "1-second" in p["warnings"][0]
+
+
+def test_adaptation_with_beats_has_no_warning(proposal):
+    assert proposal["warnings"] == []
+
+def test_adaptation_warns_when_music_offset_is_unknown(reference, library):
+    timing = {"bpm": 100, "first_beat_sec": 1.0}
+    result = analyze(reference, load("rehearsal_correct.pose.json"), timing)
+
+    assert result["timing_basis"]["timing_available"] is False
+
+    proposal = propose_adaptation(reference, result, 17, 20, library)
+    assert proposal["warnings"]
+    assert "music offset is unknown" in proposal["warnings"][0]
