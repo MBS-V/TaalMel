@@ -44,6 +44,8 @@ const en = {
     network_error: 'Could not reach the TaalMel server. Is it running?',
     poll_timeout: 'The analysis is taking too long. Try shorter clips.',
     generic: 'Something went wrong.',
+    mock_only_17_20: 'In demo mode, simpler moves are available only for counts 17–20. Please select this section.',
+    mock_needs_sample: 'Demo mode supports sample videos only. Use the live API mode to analyse your own videos.',
   },
   stages: {
     extracting_reference: 'Finding the dancer in the reference video',
@@ -197,6 +199,8 @@ const hi = {
     network_error: 'TaalMel सर्वर से कनेक्ट नहीं हो पाया।',
     poll_timeout: 'विश्लेषण में अधिक समय लग रहा है। छोटा वीडियो आज़माएँ।',
     generic: 'कुछ गड़बड़ हो गई।',
+    mock_only_17_20: 'डेमो मोड में आसान डांस स्टेप केवल गिनती 17–20 के लिए उपलब्ध हैं। कृपया यह हिस्सा चुनें।',
+    mock_needs_sample: 'डेमो मोड में केवल सैंपल वीडियो उपलब्ध हैं। अपने वीडियो का विश्लेषण करने के लिए लाइव API मोड का उपयोग करें।',
   },
 
   // Loading messages

@@ -28,6 +28,15 @@ export default function App({ client: injectedClient }) {
   const abortRef = useRef(null)
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
+    // Make error messages visible when an action fails.
+  useEffect(() => {
+    if (error) {
+      document.querySelector('.error-banner')?.scrollIntoView?.({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    }
+  }, [error])
 
   // Coaching follows the chosen language.
   useEffect(() => {
