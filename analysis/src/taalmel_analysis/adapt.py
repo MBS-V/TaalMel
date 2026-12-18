@@ -196,7 +196,23 @@ def propose_adaptation(reference, analysis: dict, start_count: int, end_count: i
         "preview": None,
         "no_match_reason": None,
         "is_sample_data": bool(analysis.get("source", {}).get("is_sample_data", False)),
+        "warnings": [],
     }
+    # Timing problems never block a proposal: the move is still returned, with
+    # a warning that says exactly what is and is not known.
+    basis = analysis["timing_basis"]
+    if basis.get("method") == "unavailable":
+        # Without beats, "counts" are 1-second segments, so the move is fitted
+        # to seconds, not to the music.
+        result["warnings"].append(
+            "No beat information: counts are 1-second segments, so the alternative is fitted to "
+            "seconds, not to the music beats. Give BPM/first beat or use music sync for a beat-accurate fit.")
+    elif basis.get("offset_method") == "motion_estimate":
+        # Beats exist on the reference, so the move IS fitted to the music.
+        # Only the rehearsal's music offset is unknown (timing feedback is off).
+        result["warnings"].append(
+            "The alternative is fitted to the reference video's music beats, but the rehearsal's music "
+            "offset is unknown, so timing feedback for this section was not measured.")
     if not ranked:
         result["no_match_reason"] = ("No move in the library is both shorter-or-equal in difficulty and "
                                      f"{n_counts} counts long. Try a 4-count section or add moves to the library.")
