@@ -72,7 +72,7 @@ export default function ResultsScreen({ result, coaching, coachingFailed, poses,
       {result.warnings?.length > 0 && (
         <section className="card warnings">
           <h3>{text.warnings}</h3>
-          <ul>{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+          <ul>{result.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
         </section>
       )}
     </div>

@@ -99,6 +99,8 @@ async function seek(video, t, signal) {
   }, signal)
 }
 
+// Pose extraction runs locally in the browser.
+// This function does not upload the original video.
 export async function extractPosesFromFile(
   file,
   { fps = config.extractionFps, onProgress, signal } = {}
