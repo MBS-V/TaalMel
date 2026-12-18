@@ -37,30 +37,38 @@ Python 3.11 and 3.12 are both tested. The Lambda image (python:3.12) sets `NUMBA
 | Check | Where | Result |
 |---|---|---|
 | Unit + behaviour tests (`analysis/tests`) | local laptop | 69 passed in 7.29s |
-| All Python suites | local laptop | 156 passed (Windows: use `-p no:cacheprovider` to avoid the cache WinError 5 warning) |
-| Real recording -> pose extraction | local laptop | 250 frames, person found in 250/250 (`python-mediapipe`); private local validation recording only |
+| All Python suites | local laptop | 157 passed at `2976773`; library branch: [[FULL SUITE RESULT]] (Windows: use `-p no:cacheprovider` to avoid the cache WinError 5 warning) |
+| Real recording -> pose extraction | local laptop | 482 frames at 15 fps (last frame 32.07 s), person found in 481/482 (`python-mediapipe`); private local validation recording only |
 | Real recording vs. elbow-modified copy (frames 83-165) | local | NOT RUN; no result claimed. |
-| Derived variants of the real recording (late / mirrored / camera / occluded) | local | PASS: identity (posture 100.0); late (64/64 measured counts late, median lag 249 ms); mirrored (detected, normal error 19.7°, mirrored error 0.1°); camera (posture 97.3, 0/65 counts with issues); occluded (10 low-confidence counts excluded from scoring). |
+| Derived variants of the real recording (late / mirrored / camera / occluded) | local | PASS: identity (posture 100.0); late (64/64 measured counts late, median lag 249 ms); mirrored (detected, normal error 19.7°, mirrored error 0.1°); camera (posture 97.3, 0/65 counts with issues); occluded (counts 31-39, fully inside 14.43-19.24 s: all 9 low confidence, 0 scored anyway). |
 | Music path on the real recording (beats; offset of a trimmed copy) | local | PASS: 123 BPM, 64 beats, first beat 0.14 s; trimmed-copy offset -1.509 s (9 ms error, confidence 0.91); audio timing analysis: 63 counts, 60 on-time and 3 unavailable; timing score 97.6, posture score 97.9. |
-| Adaptation on a section of the real recording | local | PASS: selected `hip_bounce_hands`; continuity entry 16.2°, exit 30.2°, maximum allowed 45°. |
+| Adaptation on a section of the real recording | local | Before the real move existed (counts 9-12): selected `hip_bounce_hands`; continuity 16.2° / 30.2° (max 45°). With the real move in the library (counts 13-16, difficulty ≈ 3): selected `anshu_open_arm_sway`; continuity 12.6° / 28.5°. |
+| Second dancer, same choreography (recreating the reference routine) | local | Posture 63.4 with the alignment found by eye and by an offset scan (0.732 s); the offset scan showed no better alignment (posture 53-65 across ±7.8 s). Five counts spot-checked against the two videos: TaalMel's flagged counts matched visible arm differences (larger/higher arm movements), and the count it passed (37) was visibly similar. Timing for this pair is **inconclusive**: the second clip is an Instagram reel whose music was added by the app, not recorded live. |
+| Real library move on the second dancer's hardest section (counts 19-22: turn, fast arms and feet) | local | Selected `anshu_open_arm_sway` (difficulty 1, no turn) over the synthetic moves; continuity 19.6° / 11.0° (max 45°); no warnings. |
 | Real + stub path through `run_analysis_job` with `LocalStorage` | local | passed (stub: `is_stub` true, 8 counts, STUB warning) |
 | Docker image build + imports (numpy/scipy/librosa/soundfile/imageio_ffmpeg) | local Docker | build OK, `Lambda imports OK` |
 | Derived validation-case runtime | local |median 0.08 s / max 0.09 s for five validation cases (identity plus four derived cases); adaptation reported separately. |
 | **Deployed Lambda run** | **AWS** | **not done yet (M2)** |
 
 ## 4. Known limitations (please keep these in the writeup)
-1. **Validation is on ONE real recording plus programmatic edits of it.** No independent second dancer has been evaluated. These results do not establish general real-world accuracy.
+1. **Validation is on one real recording plus programmatic edits of it, and one second dancer performing the same routine.** The second-dancer comparison was spot-checked on 5 counts only, with different cameras and locations. These results do not establish general real-world accuracy.
 2. Thresholds (`constants.py`) are engineering defaults, not tuned on real data. They were deliberately **not** tuned on a single recording, to avoid overfitting.
 3. 2D image-plane angles; one dancer per clip; movement towards/away from the camera is under-measured.
 4. Without beat info, counts are 1-second segments and timing is unavailable (by design).
 5. Mirror detection can fail on left-right symmetric dances (both comparisons look the same). That is harmless: the scores stay correct.
-6. Music sync is tested on real music only with a trimmed copy of the same recording. Two separate phone recordings of the same song are untested.
-7. The move library has 6 synthetic moves. No team-recorded moves have been added to the library yet.
+6. Music sync is tested on real music with a trimmed copy of the same recording. The one two-recording pair available is inconclusive because the second clip's music was added by Instagram; two live phone recordings of the same song remain untested.
+7. The move library has 6 synthetic moves and 1 real move (`anshu_open_arm_sway`, counts 34-37 of a consented recording, cut with `library/tools/cut_move_from_pose.py`).
+8. Cross-dancer posture scores are sensitive to camera position and personal style (arm size and height); a lower score between two people does not by itself mean a mistake.
 
 ## 5. What I need from M2
 - Run `python scripts/smoke_test_api.py --base-url <ApiUrl>` after deploying and send me the output (it uses the real engine on the sample poses).
 - Paste one CloudWatch `REPORT` line from the worker (duration + max memory) for the validation table.
-- Optional for M3: show `adaptation.warnings` in the UI if it is non-empty.
+- M3: `adaptation.warnings` is shown in the UI (PR #2). The warning strings are English only for now; Hindi mapping is a follow-up.
+
+## 5a. Tools added for evidence (no AWS code)
+- `library/tools/list_counts.py`: each count's time, movement level and visibility, to choose calm sections.
+- `library/tools/cut_move_from_pose.py`: cut N counts of a consented pose file into a library move (beats, entry/exit angles, consent in provenance).
+- `analysis/tools/summarize_result.py`: one readable line per count from an analysis result JSON.
 
 ## 6. Recording, consent and demo-media restrictions
 
