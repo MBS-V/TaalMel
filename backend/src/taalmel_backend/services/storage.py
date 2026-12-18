@@ -21,8 +21,17 @@ class S3Storage:
         from botocore.config import Config
 
         self.bucket = bucket
-        self.s3 = client or boto3.client("s3", region_name=region,
-                                         config=Config(signature_version="s3v4", retries={"max_attempts": 3}))
+        region = region or boto3.Session().region_name
+        self.s3 = client or boto3.client(
+            "s3",
+            region_name=region,
+            endpoint_url=f"https://s3.{region}.amazonaws.com" if region else None,
+            config=Config(
+                signature_version="s3v4",
+                retries={"max_attempts": 3},
+                s3={"addressing_style": "virtual"},
+            ),
+        )
 
     def presign_upload(self, key: str, content_type: str, max_bytes: int, expires: int, base_url: str = "") -> dict:
         """Presigned POST: S3 itself rejects files bigger than max_bytes or with
