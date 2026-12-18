@@ -28,17 +28,17 @@
     "check_foot": "Check the position of your {side} foot."
   },
   "timing": {
-    "late": "You are about {ms} ms late; move slightly earlier, right on the beat.",
-    "early": "You are about {ms} ms early; wait for the beat."
+    "late": "Your movement is about {ms} ms late. Try moving slightly earlier to match the beat.",
+    "early": "Your movement is about {ms} ms early. Wait for the beat."
   },
-  "low_confidence": "Your body wasn't clearly visible here, so we didn't score this count.",
+  "low_confidence": "Your movement wasn't clearly visible to the camera here, so this count wasn't scored.",
   "mirror_note": "You copied the dance like a mirror image. That's fine, and we compared it that way.",
   "timing_unavailable_note": "Timing wasn't measured: {reason}",
   "summary": {
     "great": "Lovely work! Posture {posture}/100{timing_part}. Keep practising the counts listed below.",
     "good": "Good progress. Posture {posture}/100{timing_part}. Focus on counts {focus_counts}.",
-    "work": "Let's work on it together. Posture {posture}/100{timing_part}. Start with counts {focus_counts}.",
-    "no_score": "We couldn't score this rehearsal because the body wasn't visible clearly enough. Try filming your whole body in good light."
+    "work": "Keep practising! Posture {posture}/100{timing_part}. Start with counts {focus_counts}.",
+    "no_score": "We couldn't score this rehearsal because the movements weren't clearly visible. Try recording in good light with your whole body in the frame."
   },
   "timing_part": ", timing {timing}/100",
   "no_issues": "No clear differences found. Nicely done!",
