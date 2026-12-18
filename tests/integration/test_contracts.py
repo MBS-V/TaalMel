@@ -53,3 +53,6 @@ def test_contract_examples(path):
     schema = data.get("_schema")
     if schema:
         validator(schema).validate(data["body"])
+    elif path.name.endswith("pose.json"):
+        # Plain pose files kept as examples (e.g. extracted from a real clip).
+        validator("pose.schema.json").validate(data)
