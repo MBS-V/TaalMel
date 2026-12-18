@@ -6,6 +6,12 @@ export const LANGUAGES = [
 ]
 
 const en = {
+  loadingCoaching: 'Preparing your coaching tips...',
+  processingPractice: 'Analysing your practice...',
+  findingMove: 'Finding a simpler move...',
+  savingDecision: 'Saving your choice...',
+  processingTitle: 'Analysing your rehearsal',
+  pleaseWait: 'Please wait a moment.',
   tagline: 'Your sangeet dance coach - and when a step is too hard, the dance adapts to you.',
   language: 'Language',
   sampleBanner: 'Sample data: synthetic stick figures, analysed earlier by the real TaalMel engine. Not a live recording.',
@@ -44,6 +50,8 @@ const en = {
     network_error: 'Could not reach the TaalMel server. Is it running?',
     poll_timeout: 'The analysis is taking too long. Try shorter clips.',
     generic: 'Something went wrong.',
+    mock_only_17_20: 'In demo mode, simpler moves are available only for counts 17–20. Please select this section.',
+    mock_needs_sample: 'Demo mode supports sample videos only. Use the live API mode to analyse your own videos.',
   },
   stages: {
     extracting_reference: 'Finding the dancer in the reference video',
@@ -105,6 +113,12 @@ const en = {
 
 const hi = {
   ...en,
+  loadingCoaching: 'आपके लिए सुझाव तैयार किए जा रहे हैं...',
+  processingPractice: 'आपके अभ्यास का विश्लेषण हो रहा है...',
+  findingMove: 'आसान डांस स्टेप खोजा जा रहा है...',
+  savingDecision: 'आपकी पसंद सेव हो रही है...',
+  processingTitle: 'आपके डांस का विश्लेषण हो रहा है',
+  pleaseWait: 'कृपया थोड़ा इंतज़ार करें।',
   tagline: 'आपका संगीत डांस कोच - और जब कोई स्टेप बहुत कठिन हो, तो डांस आपके हिसाब से बदल जाता है।',
   language: 'भाषा',
   sampleBanner: 'सैंपल डेटा: बनावटी स्टिक फ़िगर, जिनका विश्लेषण असली TaalMel इंजन ने पहले किया था। यह लाइव रिकॉर्डिंग नहीं है।',
@@ -144,6 +158,73 @@ const hi = {
   cancel: 'रद्द करें',
   beat: 'गिनती',
   privacy: 'पोज़ की पहचान आपके ब्राउज़र में होती है (Google MediaPipe; यह आपका वीडियो नहीं, केवल उपयोग के आँकड़े Google को भेजता है)। अपलोड की गई फ़ाइलें निजी रखी जाती हैं और 3 दिन बाद अपने आप हट जाती हैं। TaalMel केवल मूवमेंट के बारे में बताता है; शरीर का मूल्यांकन कभी नहीं करता।',
+    // Practice screen translations
+  practiceTitle: 'नए डांस स्टेप्स के साथ अभ्यास करें',
+  practiceHelp: 'नए डांस स्टेप्स का वीडियो बनाएँ और बदले हुए डांस से उसकी तुलना करें।',
+  practiceSample: 'सैंपल वीडियो से अभ्यास करें',
+  compareAgain: 'दोबारा तुलना करें',
+  before: 'पहले (मूल स्टेप्स)',
+  after: 'बाद में (आसान स्टेप्स के साथ)',
+  sectionScores: 'बदले हुए स्टेप्स में मूवमेंट का स्कोर',
+    mockNotice: 'बैकएंड के बिना डेमो मोड: केवल सैंपल डेटा काम करेगा।',
+  fileHint: 'MP4, WebM या MOV, अधिकतम 50 MB और 60 सेकंड। पूरे शरीर का वीडियो बनाएँ।',
+  useMusic: 'संगीत की मदद से टाइमिंग मिलाएँ (वीडियो निजी रहेंगे और 3 दिन बाद हट जाएँगे)',
+  advanced: 'टाइमिंग सेटिंग्स (वैकल्पिक)',
+  bpm: 'प्रति मिनट बीट्स',
+  firstBeat: 'रेफ़रेंस की पहली बीट (सेकंड)',
+  offset: 'मेरी रिहर्सल में संगीत इतने सेकंड बाद शुरू होता है',
+
+  samples: {
+    rehearsal_correct: 'सही रिहर्सल',
+    rehearsal_late: 'आधी बीट की देरी',
+    rehearsal_wrong_arm: 'गिनती 9-12 में हाथ का गलत मूवमेंट',
+    rehearsal_mirrored: 'आईने की तरह किया गया डांस',
+    rehearsal_low_visibility: 'गिनती 25-28 में पैर दिखाई नहीं दिए',},
+      // Results screen translations
+  mirrored: 'आपने डांस आईने की तरह किया है। हमने उसी हिसाब से तुलना की है।',
+  lowConfidenceCounts: (n) => `${n} गिनतियों में शरीर साफ़ दिखाई नहीं दिया, इसलिए उनका स्कोर नहीं है।`,
+  timelineHelp: 'किसी गिनती पर जाने के लिए उस पर क्लिक करें। आसान स्टेप पाने के लिए कठिन हिस्सा चिह्नित करें और उसकी पहली गिनती चुनें।',
+  sectionLength: 'लंबाई',
+  counts: 'गिनतियाँ',
+  sourceBedrock: 'मापे गए अंतर के आधार पर Amazon Bedrock द्वारा लिखे गए सुझाव',
+  sourceTemplate: 'मापे गए अंतर के आधार पर सामान्य सुझाव',
+  noIssues: 'कोई स्पष्ट अंतर नहीं मिला।',
+  warnings: 'ध्यान देने योग्य बातें',
+
+  // Adaptation screen translations
+  adaptTitle: (s, e) => `गिनती ${s}-${e} के लिए आसान स्टेप`,
+  whyHard: 'यह हिस्सा कठिन क्यों है',
+  candidates: 'अन्य विकल्प',
+  noMatch: 'कोई आसान स्टेप नहीं मिला',
+
+  // Error messages
+  errors: {
+    type: 'कृपया MP4, WebM या MOV वीडियो चुनें।',
+    size: 'यह वीडियो 50 MB से बड़ा है।',
+    empty: 'यह फ़ाइल खाली है।',
+    missing: 'वीडियो चुनें।',
+    bpm: 'BPM 40 से 240 के बीच होना चाहिए।',
+    firstBeat: '0 से 120 सेकंड के बीच होना चाहिए।',
+    offset: '-60 से 60 सेकंड के बीच होना चाहिए।',
+    video_too_long: '60 सेकंड या उससे छोटा वीडियो चुनें।',
+    video_unreadable: 'यह वीडियो ब्राउज़र में नहीं खुल सका।',
+    network_error: 'TaalMel सर्वर से कनेक्ट नहीं हो पाया।',
+    poll_timeout: 'विश्लेषण में अधिक समय लग रहा है। छोटा वीडियो आज़माएँ।',
+    generic: 'कुछ गड़बड़ हो गई।',
+    mock_only_17_20: 'डेमो मोड में आसान डांस स्टेप केवल गिनती 17–20 के लिए उपलब्ध हैं। कृपया यह हिस्सा चुनें।',
+    mock_needs_sample: 'डेमो मोड में केवल सैंपल वीडियो उपलब्ध हैं। अपने वीडियो का विश्लेषण करने के लिए लाइव API मोड का उपयोग करें।',
+  },
+
+  // Loading messages
+  stages: {
+    extracting_reference: 'रेफ़रेंस वीडियो में डांसर की पहचान हो रही है',
+    extracting_rehearsal: 'रिहर्सल वीडियो में डांसर की पहचान हो रही है',
+    uploading: 'वीडियो निजी रूप से अपलोड हो रहा है',
+    queued: 'विश्लेषण शुरू होने का इंतज़ार है',
+    running: 'मूवमेंट और टाइमिंग की तुलना हो रही है',
+    completed: 'पूरा हुआ',
+  },
+  
 }
 
 const DICTS = { en, hi }

@@ -1,89 +1,185 @@
-// Extract pose landmarks from a video file IN THE BROWSER with MediaPipe.
-// The video never leaves the laptop for this step. We step through the video
-// at ~15 frames per second, using the real playback timestamp of each frame.
 import { config } from '../config.js'
 
 let landmarkerPromise = null
+let lastDetectorMs = -1
 
 async function getLandmarker() {
   if (!landmarkerPromise) {
     landmarkerPromise = (async () => {
-      const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision')
+      const { FilesetResolver, PoseLandmarker } =
+        await import('@mediapipe/tasks-vision')
+
       const fileset = await FilesetResolver.forVisionTasks(config.wasmUrl)
-      return PoseLandmarker.createFromOptions(fileset, {
+
+      const landmarker = await PoseLandmarker.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: config.poseModelUrl },
         runningMode: 'VIDEO',
         numPoses: 1,
       })
+
+      lastDetectorMs = -1
+      return landmarker
     })().catch((err) => {
       landmarkerPromise = null
       throw err
     })
   }
+
   return landmarkerPromise
 }
 
-function seek(video, t) {
+function videoError(code) {
+  const error = new Error(code)
+  error.code = code
+  return error
+}
+
+function checkAbort(signal) {
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError')
+  }
+}
+
+function waitForVideo(video, event, action, signal) {
   return new Promise((resolve, reject) => {
-    const done = () => {
-      video.removeEventListener('seeked', done)
+    let timer
+
+    const cleanup = () => {
+      clearTimeout(timer)
+      video.removeEventListener(event, done)
       video.removeEventListener('error', fail)
+      signal?.removeEventListener('abort', abort)
+    }
+
+    const done = () => {
+      cleanup()
       resolve()
     }
+
     const fail = () => {
-      video.removeEventListener('seeked', done)
-      reject(new Error('video_seek_failed'))
+      cleanup()
+      reject(videoError('video_unreadable'))
     }
-    video.addEventListener('seeked', done)
+
+    const abort = () => {
+      cleanup()
+      reject(new DOMException('Aborted', 'AbortError'))
+    }
+
+    if (signal?.aborted) {
+      abort()
+      return
+    }
+
+    video.addEventListener(event, done)
     video.addEventListener('error', fail)
-    video.currentTime = t
+    signal?.addEventListener('abort', abort, { once: true })
+
+    timer = setTimeout(fail, 15000)
+
+    try {
+      action()
+    } catch {
+      fail()
+    }
   })
 }
 
-function loadVideo(url) {
-  return new Promise((resolve, reject) => {
-    const video = document.createElement('video')
+async function seek(video, t, signal) {
+  checkAbort(signal)
+
+  if (
+    Math.abs(video.currentTime - t) < 0.0001 &&
+    video.readyState >= 2 &&
+    !video.seeking
+  ) return
+
+  await waitForVideo(video, 'seeked', () => {
+    video.currentTime = t
+  }, signal)
+}
+
+// Pose extraction runs locally in the browser.
+// This function does not upload the original video.
+export async function extractPosesFromFile(
+  file,
+  { fps = config.extractionFps, onProgress, signal } = {}
+) {
+  checkAbort(signal)
+
+  const url = URL.createObjectURL(file)
+  const video = document.createElement('video')
+
+  try {
     video.muted = true
     video.playsInline = true
     video.preload = 'auto'
-    video.src = url
-    video.onloadeddata = () => resolve(video)
-    video.onerror = () => reject(new Error('video_unreadable'))
-  })
-}
 
-export async function extractPosesFromFile(file, { fps = config.extractionFps, onProgress, signal } = {}) {
-  const url = URL.createObjectURL(file)
-  try {
-    const video = await loadVideo(url)
-    if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error('video_unreadable')
-    if (video.duration > config.maxVideoSeconds) {
-      const e = new Error('video_too_long')
-      e.code = 'video_too_long'
-      throw e
+    await waitForVideo(video, 'loadeddata', () => {
+      video.src = url
+    }, signal)
+
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      throw videoError('video_unreadable')
     }
+
+    if (video.duration > config.maxVideoSeconds) {
+      throw videoError('video_too_long')
+    }
+
     const landmarker = await getLandmarker()
+    checkAbort(signal)
+
     const frames = []
-    let lastMs = -1
     const step = 1 / fps
+    const baseMs = lastDetectorMs + 1
+
+    onProgress?.(0)
+
     for (let t = 0; t <= video.duration; t += step) {
-      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-      await seek(video, Math.min(t, video.duration - 0.001))
+      checkAbort(signal)
+
+      await seek(
+        video,
+        Math.max(0, Math.min(t, video.duration - 0.001)),
+        signal
+      )
+
+      checkAbort(signal)
+
       const ts = video.currentTime
-      const ms = Math.max(lastMs + 1, Math.round(ts * 1000)) // timestamps must increase
-      lastMs = ms
+
+      const ms = Math.max(
+        lastDetectorMs + 1,
+        baseMs + Math.round(ts * 1000)
+      )
+
+      lastDetectorMs = ms
+
       const result = landmarker.detectForVideo(video, ms)
       const pose = result?.landmarks?.[0]
+
       frames.push({
         t: Number(ts.toFixed(4)),
         landmarks: pose && pose.length === 33
-          ? pose.map((l) => [round(l.x), round(l.y), round(l.z), round(l.visibility ?? 0, 3)])
+          ? pose.map((l) => [
+              round(l.x),
+              round(l.y),
+              round(l.z),
+              round(l.visibility ?? 0, 3)
+            ])
           : null,
       })
+
       onProgress?.(Math.min(1, ts / video.duration))
     }
-    // Remove duplicate timestamps (can happen at the very end of a clip).
-    const clean = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t)
+
+    const clean = frames.filter(
+      (f, i) => i === 0 || f.t > frames[i - 1].t
+    )
+
+    onProgress?.(1)
+
     return {
       schema_version: 'taalmel.pose.v1',
       source: 'browser-mediapipe',
@@ -94,6 +190,9 @@ export async function extractPosesFromFile(file, { fps = config.extractionFps, o
       frames: clean,
     }
   } finally {
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
     URL.revokeObjectURL(url)
   }
 }

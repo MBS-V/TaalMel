@@ -1,5 +1,10 @@
 export default function FeedbackList({ coaching, onCount, text }) {
-  if (!coaching) return <p className="muted">…</p>
+  if (!coaching) return (
+  <div className="loading-status" role="status">
+    <span className="spinner" aria-hidden="true" />
+    <span>{text.loadingCoaching}</span>
+  </div>
+)
   const fromBedrock = coaching.source === 'bedrock'
   return (
     <section className="feedback" aria-label={text.feedback}>

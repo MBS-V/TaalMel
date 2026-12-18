@@ -16,6 +16,17 @@ export default function AdaptScreen({ adaptation, lang, text, decision, onDecisi
         <p className="muted">{text.whyHard}: {seg.features.reasons.join(', ')}</p>
       )}
 
+      {adaptation.warnings?.length > 0 && (
+        <section className="card warnings" role="status">
+          <h3>{text.warnings}</h3>
+          <ul>
+            {adaptation.warnings.map((warning, i) => (
+              <li key={i}>{warning}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {!sel ? (
         <section className="card">
           <h3>{text.noMatch}</h3>
