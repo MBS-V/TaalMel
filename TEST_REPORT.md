@@ -46,3 +46,39 @@
 
 ## How to verify locally (summary)
 See `docs/TESTING.md`. Paste your own results (especially tests 19-27) into this file before submitting.
+
+## Team verification - 19 Dec 2026
+
+The following results were reported by the team after
+integration and AWS deployment. The original sandbox
+test results above are retained for transparency.
+
+| Check | Result |
+|---|---|
+| Frontend automated tests | 24 passed |
+| Python automated tests after PR #9 | 164 passed |
+| Deployed AWS smoke checks | 17/17 passed |
+| Docker image build | Successful |
+| Frontend production build | Successful |
+| AWS Amplify deployment | Successful |
+| Real-video browser pose extraction | Verified |
+| Real-video adaptation | Open-arm sway, counts 19-22 |
+| English Bedrock coaching | Verified on fresh real-video analysis |
+| Hindi Bedrock coaching | Verified on fresh real-video analysis |
+| Mobile responsive layout | Verified using 390 x 844 browser emulation |
+| Fresh incognito homepage | No DevTools issues observed |
+| PR #7 CI checks | All four passed |
+
+### Deployment
+
+- Region: ap-southeast-2 (Sydney)
+- Frontend: https://taalmel.amplify.app
+- Analysis implementation: real
+- Coaching provider: Amazon Bedrock
+
+### Remaining verification limitations
+
+- Real-video practice improvement has not been established.
+- Browser emulation does not replace physical phone testing.
+- Validation results do not establish general real-world accuracy.
+- See analysis/HANDOFF.md for measured analysis results and limitations.

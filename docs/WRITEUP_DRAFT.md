@@ -14,7 +14,18 @@ Upload the reference dance and your rehearsal. TaalMel finds the dancer in both 
 ## How it's built
 - Browser: React + Vite, MediaPipe Pose Landmarker (33 landmarks, ~15 fps).
 - Analysis (Python): hip/torso normalisation, joint angles, mirror check, banded DTW for posture, separate speed-profile timing on original timestamps, confidence rule, deterministic adaptation with time-warp fitting. See `docs/ANALYSIS_METHOD.md`.
-- Validation: [[summarise docs/VALIDATION_PROCEDURE.md tables with your measured results, including misses]].
+- Validation: Real-recording validation achieved pose detection in 481/482,
+604/611 and 504/505 frames across three recordings.
+Tested trimmed-copy audio offsets were recovered within 9 ms.
+All nine deliberately occluded counts were excluded from scoring.
+Mismatched songs were correctly rejected in both tested cases.
+The engine also refused an unsuitable floor-work adaptation
+when no candidate satisfied the continuity threshold.
+
+Automated verification: 24 frontend tests, 164 Python tests,
+and 17/17 deployed AWS smoke checks passed.
+English and Hindi Bedrock coaching was verified on real videos
+through the deployed Amplify application.
 
 ## Where AWS fits
 | Service | Role |
@@ -30,7 +41,29 @@ Upload the reference dance and your rehearsal. TaalMel finds the dancer in both 
 Cost during the hackathon: [[from Billing]].
 
 ## Limitations (honest)
-2D angles from one camera; one dancer per clip; thresholds are defaults calibrated on our own clips, not a validated accuracy figure; Tamil and other languages are not yet reviewed; the movement library is small ([[N]] moves, [[M]] recorded by us).
+2D angles from one camera; one dancer per clip; thresholds are engineering defaults, not tuned on real data, not a validated accuracy figure; Tamil and other languages are not yet reviewed; the movement library is small (7 moves, including 1 consented recorded move and 6 synthetic moves).
+
+## Live application
+
+https://taalmel.amplify.app
+
+The frontend is deployed through AWS Amplify and connected
+to the AWS backend in Sydney (ap-southeast-2).
+
+## Privacy
+
+Pose extraction runs in the browser. Pose data is uploaded
+for analysis, while original videos are uploaded only when
+music sync is enabled. S3 has a configured three-day
+expiration policy. Bedrock receives structured findings,
+not original videos.
+
+## Additional validation limitations
+
+Cross-dancer posture comparisons are sensitive to camera
+position and individual movement style. Timing validation
+between independently recorded performances remains limited.
+The reported measurements do not establish general accuracy.
 
 ## Future work
 More recorded moves (with consent), more reviewed languages, group rehearsals, voice coaching.
