@@ -55,7 +55,7 @@ test results above are retained for transparency.
 
 | Check | Result |
 |---|---|
-| Frontend automated tests | 24 passed |
+| Frontend automated tests after PR #14 | 30 passed |
 | Python automated tests after PR #9 | 164 passed |
 | Deployed AWS smoke checks | 17/17 passed |
 | Docker image build | Successful |
@@ -63,22 +63,23 @@ test results above are retained for transparency.
 | AWS Amplify deployment | Successful |
 | Real-video browser pose extraction | Verified |
 | Real-video adaptation | Open-arm sway, counts 19-22 |
-| English Bedrock coaching | Verified on fresh real-video analysis |
-| Hindi Bedrock coaching | Verified on fresh real-video analysis |
-| Mobile responsive layout | Verified using 390 x 844 browser emulation |
+| English Bedrock summary + measurement-based tips | Verified on fresh real-video analysis |
+| Hindi Bedrock summary + measurement-based tips | Verified on fresh real-video analysis |
+| Mobile responsive layout | Tested on a physical Android phone (Chrome); issues #11 and #12 found and fixed in PR #14, then successfully retested after deployment. |
 | Fresh incognito homepage | No DevTools issues observed |
 | PR #7 CI checks | All four passed |
+| PR #14 regression tests | 30 frontend and 164 Python tests passed |
+| Mobile bug-fix retest | Keep-screen-open warning in EN/HI, video preservation after cancel and file-specific duration errors verified |
 
 ### Deployment
 
 - Region: ap-southeast-2 (Sydney)
 - Frontend: https://taalmel.amplify.app
 - Analysis implementation: real
-- Coaching provider: Amazon Bedrock
+- Coaching: Amazon Bedrock summary + measurement-based movement tips
 
 ### Remaining verification limitations
 
 - Real-video practice improvement has not been established.
-- Browser emulation does not replace physical phone testing.
 - Validation results do not establish general real-world accuracy.
 - See analysis/HANDOFF.md for measured analysis results and limitations.

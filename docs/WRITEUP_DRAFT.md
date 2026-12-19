@@ -17,15 +17,21 @@ Upload the reference dance and your rehearsal. TaalMel finds the dancer in both 
 - Validation: Real-recording validation achieved pose detection in 481/482,
 604/611 and 504/505 frames across three recordings.
 Tested trimmed-copy audio offsets were recovered within 9 ms.
-All nine deliberately occluded counts were excluded from scoring.
+In each of the three recordings, all 9 deliberately occluded counts were excluded from scoring.
 Mismatched songs were correctly rejected in both tested cases.
+Planted half-beat delays were measured within 2-5 ms of the
+planted value on three dancers. Mirrored copies were detected
+in all three, and the recorded library move was selected for
+hard sections of three different people.
 The engine also refused an unsuitable floor-work adaptation
 when no candidate satisfied the continuity threshold.
 
-Automated verification: 24 frontend tests, 164 Python tests,
+Automated verification: 30 frontend tests, 164 Python tests,
 and 17/17 deployed AWS smoke checks passed.
-English and Hindi Bedrock coaching was verified on real videos
+English and Hindi coaching, combining Amazon Bedrock summaries with measurement-based movement tips, was verified on real videos
 through the deployed Amplify application.
+
+Tested on a physical Android phone (Chrome); issues #11 and #12 found and fixed in PR #14, then successfully retested after deployment.
 
 ## Where AWS fits
 | Service | Role |
@@ -34,7 +40,7 @@ through the deployed Amplify application.
 | Amazon API Gateway (HTTP API) | HTTPS API with CORS and throttling |
 | AWS Lambda (container images) | API + asynchronous analysis worker running our Python engine |
 | Amazon DynamoDB | sessions, job status, coaching cache |
-| Amazon Bedrock | turns measured differences into coaching ([[model id]]); sees numbers only, never video |
+| Amazon Bedrock | generates bilingual coaching summaries from structured findings; count-by-count movement tips are measurement-based; never receives video |
 | AWS SAM | infrastructure as code (`infra/template.yaml`) |
 | AWS Amplify Hosting | frontend hosting with CI from GitHub |
 | Amazon CloudWatch | logs (7-day retention) |
@@ -72,4 +78,18 @@ More recorded moves (with consent), more reviewed languages, group rehearsals, v
 Bhavagna (analysis, adaptation, library, technical evidence) - Diksha (AWS, backend, Bedrock) - Mehak (frontend, wording, UX, video).
 
 ## AI tools used
-[[Copy from AI_USAGE.md: e.g. "Claude (Anthropic) generated the initial codebase and documentation on 17 Dec 2026; [[other tools]] ..."]]. TaalMel itself uses Amazon Bedrock at runtime for coaching text.
+Claude (Anthropic, claude.ai) was used by Bhavagna for
+planning, initial codebase generation, validation tools,
+adaptation warnings, library tools, documentation and PR reviews.
+
+ChatGPT (OpenAI) was used by Mehak for frontend development,
+debugging, localization, responsive design, regression testing,
+deployment guidance and submission documentation.
+
+Diksha's development-tool disclosure is pending confirmation.
+
+At runtime, TaalMel uses Amazon Bedrock for bilingual coaching
+summaries and MediaPipe Pose Landmarker for browser-based pose
+extraction. Count-by-count movement tips are measurement-based.
+
+See AI_USAGE.md for the detailed disclosure.

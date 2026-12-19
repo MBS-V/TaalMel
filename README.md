@@ -27,7 +27,7 @@ the deployed AWS backend in ap-southeast-2 (Sydney).
 - Browser-based pose extraction using MediaPipe.
 - Count-by-count movement and timing feedback.
 - Mirror detection and low-confidence handling.
-- English and Hindi coaching with Amazon Bedrock.
+- English and Hindi coaching: Amazon Bedrock summary + measurement-based movement tips.
 - Adaptive choreography with side-by-side previews.
 - Accept or retain the original choreography.
 - Practice comparison against the adapted reference.
@@ -38,12 +38,12 @@ the deployed AWS backend in ap-southeast-2 (Sydney).
 
 | Check | Result |
 |---|---|
-| Frontend automated tests | 24 passed |
+| Frontend automated tests | 30 passed |
 | Python automated tests | 164 passed |
 | Deployed AWS smoke checks | 17/17 passed |
 | Frontend production build | Successful |
-| English and Hindi Bedrock coaching | Verified on real videos |
-| Mobile browser layout | Verified at 390 x 844 |
+| English and Hindi coaching: Amazon Bedrock summary + measurement-based movement tips | Verified on real videos |
+| Mobile browser layout | Tested on a physical Android phone (Chrome); issues #11 and #12 found and fixed in PR #14, then successfully retested after deployment. |
 
 Real-recording validation included pose detection, mirror
 handling, planted timing differences, occlusion handling,

@@ -40,8 +40,8 @@ Show scores, skeleton comparison, flagged counts and coaching.
 Switch between English and Hindi.
 
 "Instead of just giving an overall score, TaalMel highlights
-individual counts that need attention. Amazon Bedrock helps
-generate personalized coaching in English and Hindi."
+individual counts that need attention. Measurement-based tips
+and Amazon Bedrock summaries guide learners in English and Hindi."
 
 ### 1:05-2:05 - Adaptive choreography (Bhavagna)
 
@@ -72,7 +72,7 @@ Amazon S3 stores session data privately, and DynamoDB
 tracks asynchronous jobs.
 
 Our Python analysis engine runs inside Lambda containers.
-Amazon Bedrock generates coaching from structured findings,
+Amazon Bedrock generates coaching summaries from structured findings,
 without receiving the original videos."
 
 ### 2:40-2:55 - Closing (Mehak)
