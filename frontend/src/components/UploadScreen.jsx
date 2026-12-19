@@ -46,11 +46,11 @@ export default function UploadScreen({ text, mode, onAnalyse, onSample }) {
           <FilePicker id="reh-file" label={text.rehearsalLabel} file={files.rehearsal} error={errors.rehearsal} onFile={setFile('rehearsal')} text={text} />
         </div>
         <label className="check">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <input id="video-consent" name="consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <span>{text.consent}</span>
         </label>
         <label className="check">
-          <input type="checkbox" checked={useMusic} onChange={(e) => setUseMusic(e.target.checked)} />
+          <input id="music-sync" name="useMusic" type="checkbox" checked={useMusic} onChange={(e) => setUseMusic(e.target.checked)} />
           <span>{text.useMusic}</span>
         </label>
         <details className="advanced">
@@ -59,7 +59,7 @@ export default function UploadScreen({ text, mode, onAnalyse, onSample }) {
             {[['bpm', text.bpm], ['firstBeat', text.firstBeat], ['offset', text.offset]].map(([k, label]) => (
               <label key={k} className="field">
                 <span>{label}</span>
-                <input inputMode="decimal" value={timingInput[k]} onChange={(e) => setTimingInput((t) => ({ ...t, [k]: e.target.value }))} />
+                <input id={`timing-${k}`} name={k} inputMode="decimal" value={timingInput[k]} onChange={(e) => setTimingInput((t) => ({ ...t, [k]: e.target.value }))} />
                 {parsed.errors[k] && <span className="error" role="alert">{text.errors[parsed.errors[k]]}</span>}
               </label>
             ))}
@@ -71,7 +71,7 @@ export default function UploadScreen({ text, mode, onAnalyse, onSample }) {
       <section className="card sample-box" aria-label={text.orSample}>
         <h3>{text.orSample}</h3>
         <div className="sample-row">
-          <select aria-label={text.orSample} value={sample} onChange={(e) => setSample(e.target.value)}>
+          <select id="sample-selection" name="sample" aria-label={text.orSample} value={sample} onChange={(e) => setSample(e.target.value)}>
             {SAMPLE_NAMES.map((n) => (
               <option key={n} value={n}>{text.samples[n]}</option>
             ))}

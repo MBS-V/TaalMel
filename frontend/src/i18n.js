@@ -86,6 +86,8 @@ const en = {
   sourceTemplate: 'Standard tips built from the measured differences',
   noIssues: 'No clear differences found.',
   warnings: 'Notes',
+  warnNoBeats: "No beat information: counts are 1-second segments, so the alternative is fitted to seconds, not to the music beats. Give BPM/first beat or use music sync for a beat-accurate fit.",
+  warnNoOffset: "The alternative is fitted to the reference video's music beats, but the rehearsal's music offset is unknown, so timing feedback for this section was not measured.",
   adaptTitle: (s, e) => `A simpler move for counts ${s}-${e}`,
   whyHard: 'What makes this section hard',
   original: 'Original',
@@ -190,6 +192,8 @@ const hi = {
   sourceTemplate: 'मापे गए अंतर के आधार पर सामान्य सुझाव',
   noIssues: 'कोई स्पष्ट अंतर नहीं मिला।',
   warnings: 'ध्यान देने योग्य बातें',
+  warnNoBeats: 'ताल की जानकारी नहीं मिली: गिनतियाँ 1-1 सेकंड के हिस्से हैं, इसलिए यह विकल्प संगीत की ताल पर नहीं, सेकंडों पर फिट किया गया है। ताल से सटीक मेल के लिए BPM और पहली ताल का समय दें, या म्यूज़िक सिंक चालू करें।',
+  warnNoOffset: 'यह विकल्प रेफ़रेंस वीडियो के संगीत की ताल पर फिट है, लेकिन आपकी रिकॉर्डिंग में संगीत कब शुरू हुआ यह पता नहीं है, इसलिए इस हिस्से की टाइमिंग नहीं मापी गई।',
 
   // Adaptation screen translations
   adaptTitle: (s, e) => `गिनती ${s}-${e} के लिए आसान स्टेप`,
