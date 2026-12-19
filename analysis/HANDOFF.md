@@ -37,18 +37,22 @@ Python 3.11 and 3.12 are both tested. The Lambda image (python:3.12) sets `NUMBA
 | Check | Where | Result |
 |---|---|---|
 | Unit + behaviour tests (`analysis/tests`) | local laptop | 69 passed in 7.29s |
-| All Python suites | local laptop | 157 passed at `2976773`; library branch: [[FULL SUITE RESULT]] (Windows: use `-p no:cacheprovider` to avoid the cache WinError 5 warning) |
+| All Python suites | local laptop | 157 passed at `2976773`; library branch: 158 passed in 24.11s (Windows: use `-p no:cacheprovider` to avoid the cache WinError 5 warning) |
 | Real recording -> pose extraction | local laptop | 482 frames at 15 fps (last frame 32.07 s), person found in 481/482 (`python-mediapipe`); private local validation recording only |
 | Real recording vs. elbow-modified copy (frames 83-165) | local | NOT RUN; no result claimed. |
 | Derived variants of the real recording (late / mirrored / camera / occluded) | local | PASS: identity (posture 100.0); late (64/64 measured counts late, median lag 249 ms); mirrored (detected, normal error 19.7°, mirrored error 0.1°); camera (posture 97.3, 0/65 counts with issues); occluded (counts 31-39, fully inside 14.43-19.24 s: all 9 low confidence, 0 scored anyway). |
 | Music path on the real recording (beats; offset of a trimmed copy) | local | PASS: 123 BPM, 64 beats, first beat 0.14 s; trimmed-copy offset -1.509 s (9 ms error, confidence 0.91); audio timing analysis: 63 counts, 60 on-time and 3 unavailable; timing score 97.6, posture score 97.9. |
 | Adaptation on a section of the real recording | local | Before the real move existed (counts 9-12): selected `hip_bounce_hands`; continuity 16.2° / 30.2° (max 45°). With the real move in the library (counts 13-16, difficulty ≈ 3): selected `anshu_open_arm_sway`; continuity 12.6° / 28.5°. |
 | Second dancer, same choreography (recreating the reference routine) | local | Posture 63.4 with the alignment found by eye and by an offset scan (0.732 s); the offset scan showed no better alignment (posture 53-65 across ±7.8 s). Five counts spot-checked against the two videos: TaalMel's flagged counts matched visible arm differences (larger/higher arm movements), and the count it passed (37) was visibly similar. Timing for this pair is **inconclusive**: the second clip is an Instagram reel whose music was added by the app, not recorded live. |
+| Two more consented dancers, different dances (A: 41 s outdoors at night, small in frame; B: 34 s indoors, floor work, a person walking behind) | local | Pose detection: A 604/611 frames (98.9%), B 504/505 (99.8%); B showed no switch to the background person. Music: A 92.3 BPM, B 117.5 BPM; trimmed-copy offset recovered within 9 ms on both. Planted cases (late / mirrored / camera / occluded): 5/5 PASS for each dancer (late measured 327 ms vs 325 ms planted for A, 260 ms vs 255 ms for B). |
+| Different dances compared (sanity check) | local | Reference vs A and vs B: automatic music sync correctly refused the mismatched songs (timing shown as unavailable, not guessed); posture 55.6 (A) and 50.2 (B), against 63.4 for the same-routine second dancer. |
+| Adaptation on the new dancers | local | A counts 26-29 (turn, fast arms): selected the real move `anshu_open_arm_sway`, continuity 15.5° / 19.0°. B counts 57-60: selected `side_step_clap`, continuity 29.2° / 27.7°. B floor work (counts 26-29): no alternative offered, because every candidate's start pose differed by more than 45° (closest 56.8°), so a switch would look abrupt. |
 | Real library move on the second dancer's hardest section (counts 19-22: turn, fast arms and feet) | local | Selected `anshu_open_arm_sway` (difficulty 1, no turn) over the synthetic moves; continuity 19.6° / 11.0° (max 45°); no warnings. |
 | Real + stub path through `run_analysis_job` with `LocalStorage` | local | passed (stub: `is_stub` true, 8 counts, STUB warning) |
 | Docker image build + imports (numpy/scipy/librosa/soundfile/imageio_ffmpeg) | local Docker | build OK, `Lambda imports OK` |
 | Derived validation-case runtime | local |median 0.08 s / max 0.09 s for five validation cases (identity plus four derived cases); adaptation reported separately. |
-| **Deployed Lambda run** | **AWS** | **not done yet (M2)** |
+| Deployed Lambda run (M2) | AWS ap-southeast-2 | PASS: 17/17 cloud smoke checks (analysis, adaptation, practice, session isolation, EN/HI Bedrock coaching with source=bedrock, no fallback). Health: mode=aws, analysis_impl=real, coach_provider=bedrock. Worker REPORT: duration 1065.42 ms (billed 1257 ms), max memory 122 MB of 2048 MB, init 191.39 ms. Deployed commit 28db580. |
+| Live site (Amplify) | https://taalmel.amplify.app | Deployed from MBS-V/TaalMel main; API Gateway and S3 CORS preflights pass (204 / 200). Sample end-to-end flow tested by M3. Real-video end-to-end test with the real library move: pending: runs after this PR merges and the backend is redeployed with the real move |
 
 ## 4. Known limitations (please keep these in the writeup)
 1. **Validation is on one real recording plus programmatic edits of it, and one second dancer performing the same routine.** The second-dancer comparison was spot-checked on 5 counts only, with different cameras and locations. These results do not establish general real-world accuracy.
@@ -58,7 +62,8 @@ Python 3.11 and 3.12 are both tested. The Lambda image (python:3.12) sets `NUMBA
 5. Mirror detection can fail on left-right symmetric dances (both comparisons look the same). That is harmless: the scores stay correct.
 6. Music sync is tested on real music with a trimmed copy of the same recording. The one two-recording pair available is inconclusive because the second clip's music was added by Instagram; two live phone recordings of the same song remain untested.
 7. The move library has 6 synthetic moves and 1 real move (`anshu_open_arm_sway`, counts 34-37 of a consented recording, cut with `library/tools/cut_move_from_pose.py`).
-8. Cross-dancer posture scores are sensitive to camera position and personal style (arm size and height); a lower score between two people does not by itself mean a mistake.
+8. Cross-dancer posture scores are sensitive to camera position and personal style (arm size and height); a lower score between two people does not by itself mean a mistake. The overall posture score separates a same-routine second dancer (63.4) only modestly from different dances (50.2-55.6), so the per-count flags are more informative than the single number.
+9. Floor work and very different body positions get no alternative move: the continuity check refuses joins above 45°, by design.
 
 ## 5. What I need from M2
 - Run `python scripts/smoke_test_api.py --base-url <ApiUrl>` after deploying and send me the output (it uses the real engine on the sample poses).
