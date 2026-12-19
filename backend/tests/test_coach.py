@@ -69,7 +69,7 @@ def test_unsupported_language(client):
 
 
 def test_bedrock_success_is_labelled_bedrock(local_app):
-    answer = json.dumps({"summary": "Nice work!", "notes": [{"count": 10, "text": "Lift your left arm higher."}]})
+    answer = json.dumps({"summary": "Nice work!"})
     fake = FakeConverse(text=answer)
     c = Client(bedrock_app(local_app, fake))
     c.new_session()
@@ -83,8 +83,8 @@ def test_bedrock_success_is_labelled_bedrock(local_app):
 
 @pytest.mark.parametrize("answer,reason", [
     ("Sorry, I can't help.", "bedrock_malformed_output"),
-    ('{"summary": "ok", "notes": [{"count": 99, "text": "made up"}]}', "bedrock_invented_count"),
-    ('{"summary": "ok"}', "bedrock_malformed_output"),
+    ('{"summary": "ok", "notes": [{"count": 99, "text": "made up"}]}', "bedrock_malformed_output"),
+    ('{"summary": ""}', "bedrock_malformed_output"),
 ])
 def test_bad_model_output_falls_back_to_templates(local_app, answer, reason):
     c = Client(bedrock_app(local_app, FakeConverse(text=answer)))
@@ -94,7 +94,7 @@ def test_bad_model_output_falls_back_to_templates(local_app, answer, reason):
 
 
 def test_hindi_request_answered_in_english_falls_back(local_app):
-    answer = json.dumps({"summary": "Good job", "notes": [{"count": 10, "text": "Lift your arm."}]})
+    answer = json.dumps({"summary": "Good job"})
     c = Client(bedrock_app(local_app, FakeConverse(text=answer)))
     c.new_session()
     out = c.call("POST", c.s("/coach"), {"job_id": run_job(c), "language": "hi"})[1]
@@ -151,11 +151,8 @@ def test_late_rehearsal_score_rounding(client, lang):
     ("en", "Keep practising!"),
     ("hi", "\u0905\u092d\u094d\u092f\u093e\u0938 \u0915\u0930\u0924\u0947 \u0930\u0939\u0947\u0902\u0964"),
 ])
-def test_bedrock_cannot_override_movement_notes(local_app, lang, summary):
-    answer = json.dumps({
-        "summary": summary,
-        "notes": [{"count": 10, "text": "INCORRECT MOVEMENT"}]
-    })
+def test_bedrock_summary_preserves_movement_notes(local_app, lang, summary):
+    answer = json.dumps({"summary": summary})
     c = Client(local_app)
     c.new_session()
     jid = run_job(c)
