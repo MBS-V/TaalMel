@@ -224,8 +224,20 @@ def parse_model_json(text: str, allowed_counts: set[int], lang: str) -> dict:
 # ---------------------------------------------------------------------------
 
 def parse_model_summary(text: str, lang: str) -> str:
+    cleaned = text.strip()
+
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", cleaned)
+
+    start, end = cleaned.find("{"), cleaned.rfind("}")
+
+    if start < 0 or end <= start:
+        raise CoachProviderError(
+            "bedrock_malformed_output", "no summary JSON object"
+        )
+
     try:
-        data = json.loads(text.strip())
+        data = json.loads(cleaned[start:end + 1])
     except json.JSONDecodeError as exc:
         raise CoachProviderError(
             "bedrock_malformed_output", "invalid summary JSON"
@@ -237,6 +249,7 @@ def parse_model_summary(text: str, lang: str) -> str:
         )
 
     summary = data["summary"]
+
     if not isinstance(summary, str) or not summary.strip() or len(summary) > 600:
         raise CoachProviderError(
             "bedrock_malformed_output", "invalid summary text"
@@ -248,7 +261,6 @@ def parse_model_summary(text: str, lang: str) -> str:
         )
 
     return summary.strip()
-
 
 class CoachService:
     def __init__(self, settings, table, templates: Templates, provider=None):
