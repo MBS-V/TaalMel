@@ -46,3 +46,42 @@
 
 ## How to verify locally (summary)
 See `docs/TESTING.md`. Paste your own results (especially tests 19-27) into this file before submitting.
+
+## Team verification - 19 Dec 2026
+
+The following results were reported by the team after
+integration and AWS deployment. The original sandbox
+test results above are retained for transparency.
+
+| Check | Result |
+|---|---|
+| Frontend automated tests after PR #14 | 30 passed |
+| Python automated tests after PR #9 | 164 passed, 1 skipped |
+| Deployed AWS smoke checks | 17/17 passed |
+| Docker image build | Successful |
+| Frontend production build | Successful |
+| AWS Amplify deployment | Successful |
+| Real-video browser pose extraction | Verified |
+| Real-video adaptation | Open-arm sway, counts 19-22 |
+| English Bedrock summary + measurement-based tips | Verified on fresh real-video analysis |
+| Hindi Bedrock summary + measurement-based tips | Verified on fresh real-video analysis |
+| Mobile responsive layout | Tested on a physical Android phone (Chrome); issues #11 and #12 found and fixed in PR #14, then successfully retested after deployment. |
+| Fresh incognito homepage | No DevTools issues observed |
+| PR #7 CI checks | All four passed |
+| PR #14 regression tests | 30 frontend and 164 Python tests passed |
+| Mobile bug-fix retest | Keep-screen-open warning in EN/HI, video preservation after cancel and file-specific duration errors verified |
+
+### Deployment
+
+- Region: ap-southeast-2 (Sydney)
+- Frontend: https://taalmel.amplify.app
+- Analysis implementation: real
+- Bedrock model: Amazon Nova Lite (`apac.amazon.nova-lite-v1:0`)
+- Final synthetic-fixture smoke test: English and Hindi summaries returned without fallback
+- Coaching: Amazon Bedrock summary + measurement-based movement tips
+
+### Remaining verification limitations
+
+- Real-video practice improvement has not been established.
+- Validation results do not establish general real-world accuracy.
+- See analysis/HANDOFF.md for measured analysis results and limitations.

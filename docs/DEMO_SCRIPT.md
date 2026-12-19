@@ -1,25 +1,109 @@
-# Demo video script (target 2:55, hard limit 3:00)
+# TaalMel - Final demo video script
 
-**Rule:** everything shown must really work. No staged AWS screens, no prerecorded results passed off as live, and no synthetic sample shown as a real dancer. If processing is slow, cut the waiting in the edit and say "(sped up)" on screen.
+Team: Akal ke Pakode
+Target duration: 2:55
+Hard limit: 3:00
+
+Live application: https://taalmel.amplify.app
+
+## Recording responsibilities
+
+| Member | Responsibility | Duration |
+|---|---|---|
+| Bhavagna | Problem statement and product demonstration | 2:05 |
+| Diksha | AWS architecture and deployment | 0:35 |
+| Mehak | Closing, video editing, captions and final assembly | 0:15 |
+
+## Timeline and narration
+
+### 0:00-0:20 - Problem statement (Bhavagna)
+
+Show a consented dance rehearsal.
+
+"Learning a dance for a family celebration can be difficult.
+Video tutorials show us what to do, but they cannot tell us
+where we are going wrong or suggest an easier step.
+That's why we built TaalMel."
+
+### 0:20-0:45 - Upload and analysis (Bhavagna)
+
+Show the live website, upload reference and rehearsal videos,
+give consent and start analysis.
+
+"TaalMel extracts body landmarks directly in the browser,
+compares the two performances and identifies differences
+in movement and timing when timing information is available."
+
+### 0:45-1:05 - Results and bilingual coaching (Bhavagna)
+
+Show scores, skeleton comparison, flagged counts and coaching.
+Switch between English and Hindi.
+
+"Instead of just giving an overall score, TaalMel highlights
+individual counts that need attention. Measurement-based tips
+and Amazon Bedrock summaries guide learners in English and Hindi."
+
+### 1:05-2:05 - Adaptive choreography (Bhavagna)
+
+Show a difficult section, preferably counts 19-22 if reproduced
+with approved demo footage. Find a simpler move, compare
+the previews, accept the alternative and show practice mode.
+
+"But feedback is only half the solution. If a movement is
+too difficult, TaalMel suggests a simpler alternative from
+our curated library of seven moves.
+
+It checks the transition between movements so that the
+alternative fits into the original choreography.
+
+You can preview it, accept it or keep the original step,
+and practise again against your adapted reference."
+
+Show actual practice comparison if available.
+Do not claim improvement unless measured.
+
+### 2:05-2:40 - AWS architecture (Diksha)
+
+Show actual deployed AWS resources and architecture.
+
+"TaalMel runs on AWS. Amplify hosts our React frontend,
+while API Gateway and Lambda handle analysis requests.
+Amazon S3 stores session data privately, and DynamoDB
+tracks asynchronous jobs.
+
+Our Python analysis engine runs inside Lambda containers.
+Amazon Bedrock generates coaching summaries from structured findings,
+without receiving the original videos."
+
+### 2:40-2:55 - Closing (Mehak)
+
+Show the live application and project name.
+
+"TaalMel makes dance practice more accessible, personalized
+and flexible. Practise at your own pace, and when a step
+is too difficult, let the dance adapt to you.
+Built in four days on AWS."
 
 ## Before recording
-- Use a **fresh browser profile** with no other tabs; close notifications; zoom 110%.
-- AWS console: sign in as a **read-only** user; hide the account ID (or blur it in the edit). Never show access keys, `.env` files, the session token, or a presigned URL (the long `x-amz-signature` text).
-- Use your own consented clips and licensed or royalty-free music. Keep the licence proof in the team drive.
-- Do one full run first so Lambda is warm.
-- Backup: record each segment separately (OBS or the Windows Game Bar, Win+G). If a live run fails on Sunday, use the segment recorded earlier in the week, **as long as it shows the same build**.
 
-## Timeline
-| Time | Who | Screen | Narration (suggested; say it your own way) |
-|---|---|---|---|
-| 0:00-0:20 | Bhavagna (on camera, then dancing) | you + cousins rehearsing | "It's wedding season. Every December our family learns a sangeet dance from a YouTube video, and nobody can tell what they're doing wrong. And some steps are just too hard for some of us." |
-| 0:20-0:45 | Bhavagna | Upload screen: pick reference + rehearsal, consent tick, Analyse; progress "Finding the dancer..." | "TaalMel finds the dancer in both videos right in the browser, lines them up using the music, and compares every count." |
-| 0:45-1:05 | Bhavagna | Results: scores, side-by-side skeletons, red counts, click count 10, tip; switch to Hindi | "Posture and timing are scored separately. It even notices I'm half a beat late, and it gives tips in Hindi." |
-| 1:05-2:05 | Bhavagna | Flag counts 17-20 > Find a simpler move > looping original vs alternative with the count number > steps > Accept > Practise again > before/after table | "Here's the part no tutorial does: the dance adapts to you. I flag the turn, and TaalMel picks a simpler move from our library that fits the same four counts and starts and ends where the dance does. I accept it and practise again: the section score goes up." |
-| 2:05-2:40 | Diksha | AWS console: S3 bucket (Block public access ON, lifecycle 3 days, objects under sessions/), DynamoDB item status `completed`, CloudWatch worker log REPORT line, Bedrock (coaching response `source: bedrock`), SAM template / CloudFormation stack | "Uploads go straight to a private S3 bucket with presigned URLs and are deleted after three days. API Gateway and Lambda start an async job, which DynamoDB tracks. The worker runs our Python engine in a container. Amazon Bedrock turns the measured differences into coaching, and it only ever sees numbers, never the video." |
-| 2:40-2:55 | Mehak | app closing shot | "TaalMel: practise at your own pace, and when a step is too hard, the dance adapts to you. Built in four days on AWS." |
+- Use the latest deployed application.
+- Use only footage and music cleared for public distribution.
+- Do not publish private validation recordings.
+- Close notifications and unnecessary browser tabs.
+- Warm up the backend with one complete run.
+- Hide account IDs, tokens and presigned URLs.
+- Use read-only AWS console access for recording.
+- Record each segment separately.
+- Label shortened processing sequences as sped up.
+- Clearly distinguish synthetic samples from real recordings.
 
-## After recording
-- Edit to **2:55 or less**. Add captions (accessibility, plus Hindi lines subtitled in English).
-- Upload to YouTube as **Unlisted** (or Public). Open the link in a **signed-out / incognito** window to check it plays.
-- Put the link in the writeup and the submission form.
+## Editing and submission
+
+- Final duration: 2:55 or less.
+- Add readable captions.
+- Subtitle Hindi narration in English.
+- Keep audio levels consistent across speakers.
+- Upload to YouTube as Unlisted or Public.
+- Verify playback in a signed-out browser.
+- Add the final video link to README and submission writeup.
+- Obtain final approval from all three teammates.

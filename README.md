@@ -15,6 +15,52 @@ flowchart LR
   A -- findings only --> R[Amazon Bedrock]
 ```
 
+## Live application
+
+**Try TaalMel:** https://taalmel.amplify.app
+
+The application is hosted on AWS Amplify and connected to
+the deployed AWS backend in ap-southeast-2 (Sydney).
+
+## Implemented features
+
+- Browser-based pose extraction using MediaPipe.
+- Count-by-count movement and timing feedback.
+- Mirror detection and low-confidence handling.
+- English and Hindi coaching: Amazon Bedrock summary + measurement-based movement tips.
+- Adaptive choreography with side-by-side previews.
+- Accept or retain the original choreography.
+- Practice comparison against the adapted reference.
+- Responsive desktop and mobile layouts.
+- Seven curated moves: six synthetic and one consented recorded move.
+
+## Testing and validation
+
+| Check | Result |
+|---|---|
+| Frontend automated tests | 30 passed |
+| Python automated tests | 164 passed, 1 skipped |
+| Deployed AWS smoke checks | 17/17 passed |
+| Frontend production build | Successful |
+| English and Hindi coaching: Amazon Bedrock summary + measurement-based movement tips | Verified on real videos |
+| Mobile browser layout | Tested on a physical Android phone (Chrome); issues #11 and #12 found and fixed in PR #14, then successfully retested after deployment. |
+
+Real-recording validation included pose detection, mirror
+handling, planted timing differences, occlusion handling,
+music alignment and adaptation continuity.
+
+These are engineering validation results, not a general
+real-world accuracy benchmark.
+
+## Privacy
+
+Pose extraction runs locally in the browser. Pose data
+is uploaded for analysis. Original videos are uploaded
+to private AWS storage only when music sync is enabled.
+
+The infrastructure configures a three-day S3 expiration
+policy. Bedrock receives structured findings, not videos.
+
 ## Quick start (local, no AWS)
 ```powershell
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
