@@ -238,7 +238,7 @@ class CoachService:
     @staticmethod
     def _version(result: dict) -> str:
         raw = json.dumps({k: result.get(k) for k in ("job_id", "created_at", "summary")}, sort_keys=True)
-        return hashlib.sha256(raw.encode()).hexdigest()[:12]
+        return hashlib.sha256(("grounded-notes-v2:" + raw).encode()).hexdigest()[:12]
 
     def coach(self, session_id: str, job_id: str, result: dict, lang: str) -> dict:
         self.check_language(lang)
@@ -267,7 +267,13 @@ class CoachService:
                 user = (self.templates.prompt["user"].replace("{language_name}", t["language_name"])
                         .replace("{data}", json.dumps(findings, ensure_ascii=False)))
                 answer = parse_model_json(provider.complete(system, user), allowed, lang)
-                out.update(source="bedrock", model_id=provider.model_id, **answer)
+                grounded = template_coaching(result, lang, t)
+                out.update(
+                    source="bedrock",
+                    model_id=provider.model_id,
+                    summary=answer["summary"],
+                    notes=grounded["notes"],
+                )
             except CoachProviderError as exc:
                 log.warning("Bedrock coaching fell back to templates: %s (%s)", exc.code, exc)
                 out.update(source="template", fallback_reason=exc.code, **template_coaching(result, lang, t))

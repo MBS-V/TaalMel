@@ -82,7 +82,7 @@ const en = {
   counts: 'counts',
   findEasier: 'Find a simpler move',
   feedback: 'Coaching tips',
-  sourceBedrock: 'Written by Amazon Bedrock from the measured differences',
+  sourceBedrock: 'Amazon Bedrock summary with measurement-based movement guidance',
   sourceTemplate: 'Standard tips built from the measured differences',
   noIssues: 'No clear differences found.',
   warnings: 'Notes',
