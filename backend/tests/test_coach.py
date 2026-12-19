@@ -170,3 +170,12 @@ def test_bedrock_summary_preserves_movement_notes(local_app, lang, summary):
     assert out["source"] == "bedrock"
     assert out["notes"] == expected
     assert out["summary"] == summary
+
+@pytest.mark.parametrize("answer", [
+    '```json\n{"summary": "Nice work!"}\n```',
+    'Here is the summary:\n{"summary": "Nice work!"}',
+])
+def test_bedrock_wrapped_summary(answer):
+    from taalmel_backend.services.coach import parse_model_summary
+
+    assert parse_model_summary(answer, "en") == "Nice work!"
