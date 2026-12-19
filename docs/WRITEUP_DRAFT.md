@@ -1,5 +1,4 @@
-# TaalMel - writeup draft
-> DRAFT. Replace every `[[...]]` with verified facts. Delete any sentence that is not true of the final build.
+# TaalMel - Hackathon writeup
 
 ## Problem
 Winter is wedding season. Families learn sangeet choreography from videos, with no one to say which arm is wrong, who is half a beat late, or what to do when a step is simply too hard.
