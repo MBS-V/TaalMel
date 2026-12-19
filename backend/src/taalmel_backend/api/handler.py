@@ -25,6 +25,12 @@ def get_app() -> App:
 def lambda_handler(event, context):
     http = event.get("requestContext", {}).get("http", {})
     method = http.get("method", "GET")
+    if method == "OPTIONS":
+        return {
+            "statusCode": 204,
+            "headers": {"Cache-Control": "no-store"},
+            "body": "",
+        }
     path = event.get("rawPath", "/")
     stage = event.get("requestContext", {}).get("stage")
     if stage and stage != "$default" and path.startswith(f"/{stage}/"):

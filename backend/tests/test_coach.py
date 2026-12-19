@@ -135,3 +135,41 @@ def test_adaptation_explanation_steps_come_from_library_not_model(local_app):
     assert exp["source"] == "bedrock"
     lib_steps = prop["selected"]["coaching"]["hi"]
     assert [s["text"] for s in exp["steps"]] == lib_steps
+@pytest.mark.parametrize("lang", ["en", "hi"])
+def test_late_rehearsal_score_rounding(client, lang):
+    jid = run_job(client, "rehearsal_late")
+
+    status, out = client.call(
+        "POST",
+        client.s("/coach"),
+        {"job_id": jid, "language": lang}
+    )
+
+    assert status == 200
+    assert "1/100" in out["summary"]
+@pytest.mark.parametrize("lang,summary", [
+    ("en", "Keep practising!"),
+    ("hi", "\u0905\u092d\u094d\u092f\u093e\u0938 \u0915\u0930\u0924\u0947 \u0930\u0939\u0947\u0902\u0964"),
+])
+def test_bedrock_cannot_override_movement_notes(local_app, lang, summary):
+    answer = json.dumps({
+        "summary": summary,
+        "notes": [{"count": 10, "text": "INCORRECT MOVEMENT"}]
+    })
+    c = Client(local_app)
+    c.new_session()
+    jid = run_job(c)
+    expected = c.call("POST", c.s("/coach"), {
+        "job_id": jid, "language": lang
+    })[1]["notes"]
+
+    bedrock_app(local_app, FakeConverse(text=answer))
+    jid = run_job(c)
+    status, out = c.call("POST", c.s("/coach"), {
+        "job_id": jid, "language": lang
+    })
+
+    assert status == 200
+    assert out["source"] == "bedrock"
+    assert out["notes"] == expected
+    assert out["summary"] == summary

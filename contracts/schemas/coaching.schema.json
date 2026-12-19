@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://taalmel.local/schemas/coaching.schema.json",
   "title": "TaalMel coaching notes (taalmel.coaching.v1)",
-  "description": "Plain-language feedback built from an analysis result. source says honestly who wrote the words: Amazon Bedrock or the fixed templates.",
+  "description": "Plain-language feedback built from an analysis result. source identifies the summary provider. Movement notes use fixed templates grounded in measured findings.",
   "type": "object",
   "required": ["schema_version", "language", "source", "summary", "notes"],
   "properties": {

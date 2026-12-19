@@ -125,12 +125,12 @@ def template_coaching(result: dict, lang: str, t: dict) -> dict:
         summary = t["summary"]["no_score"]
     else:
         timing = s.get("timing_score")
-        timing_part = t["timing_part"].format(timing=round(timing)) if timing is not None else ""
+        timing_part = t["timing_part"].format(timing=int(timing + 0.5)) if timing is not None else ""
         focus = [str(c["count"]) for _, c in sorted(ranked[:3], key=lambda x: x[1]["count"])]
         level = "great" if posture >= 90 and (timing is None or timing >= 80) else ("good" if posture >= 70 else "work")
         if level != "great" and not focus:
             level = "great"
-        summary = t["summary"][level].format(posture=round(posture), timing_part=timing_part,
+        summary = t["summary"][level].format(posture=int(posture + 0.5), timing_part=timing_part,
                                              focus_counts=", ".join(focus))
         if not ranked:
             summary += " " + t["no_issues"]
@@ -238,7 +238,7 @@ class CoachService:
     @staticmethod
     def _version(result: dict) -> str:
         raw = json.dumps({k: result.get(k) for k in ("job_id", "created_at", "summary")}, sort_keys=True)
-        return hashlib.sha256(raw.encode()).hexdigest()[:12]
+        return hashlib.sha256(("grounded-notes-v2:" + raw).encode()).hexdigest()[:12]
 
     def coach(self, session_id: str, job_id: str, result: dict, lang: str) -> dict:
         self.check_language(lang)
@@ -267,7 +267,13 @@ class CoachService:
                 user = (self.templates.prompt["user"].replace("{language_name}", t["language_name"])
                         .replace("{data}", json.dumps(findings, ensure_ascii=False)))
                 answer = parse_model_json(provider.complete(system, user), allowed, lang)
-                out.update(source="bedrock", model_id=provider.model_id, **answer)
+                grounded = template_coaching(result, lang, t)
+                out.update(
+                    source="bedrock",
+                    model_id=provider.model_id,
+                    summary=answer["summary"],
+                    notes=grounded["notes"],
+                )
             except CoachProviderError as exc:
                 log.warning("Bedrock coaching fell back to templates: %s (%s)", exc.code, exc)
                 out.update(source="template", fallback_reason=exc.code, **template_coaching(result, lang, t))

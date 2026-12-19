@@ -20,7 +20,7 @@ ENV NUMBA_CACHE_DIR=/tmp/numba_cache \
 # 1) Dependencies first (this layer is cached until the requirement files change).
 COPY analysis/requirements.txt /tmp/req-analysis.txt
 COPY backend/requirements.txt /tmp/req-backend.txt
-RUN pip install --no-cache-dir -r /tmp/req-analysis.txt -r /tmp/req-backend.txt \
+RUN pip install --no-cache-dir --timeout 300 --retries 10 -r /tmp/req-analysis.txt -r /tmp/req-backend.txt \
  && python -c "import librosa, soundfile, imageio_ffmpeg; print('ffmpeg:', imageio_ffmpeg.get_ffmpeg_exe())"
 
 # 2) Our code and data.
