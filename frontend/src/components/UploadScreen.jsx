@@ -14,7 +14,7 @@ function FilePicker({ id, label, file, error, onFile, text }) {
   )
 }
 
-export default function UploadScreen({ text, mode, onAnalyse, onSample }) {
+export default function UploadScreen({ text, mode, onAnalyse, onSample, uploadError, onClearUploadError }) {
   const [files, setFiles] = useState({ reference: null, rehearsal: null })
   const [errors, setErrors] = useState({})
   const [consent, setConsent] = useState(false)
@@ -23,12 +23,13 @@ export default function UploadScreen({ text, mode, onAnalyse, onSample }) {
   const [sample, setSample] = useState('rehearsal_wrong_arm')
 
   const setFile = (key) => (file) => {
+    onClearUploadError?.(key)
     const v = validateVideoFile(file, config.maxVideoBytes)
     setErrors((e) => ({ ...e, [key]: v.ok ? null : v.code }))
     setFiles((f) => ({ ...f, [key]: v.ok ? file : null }))
   }
   const parsed = parseTiming(timingInput)
-  const ready = files.reference && files.rehearsal && consent && parsed.ok && mode === 'api'
+  const ready = files.reference && files.rehearsal && consent && parsed.ok && !uploadError && mode === 'api'
 
   return (
     <div className="upload-screen">
@@ -42,8 +43,8 @@ export default function UploadScreen({ text, mode, onAnalyse, onSample }) {
         }}
       >
         <div className="two-col">
-          <FilePicker id="ref-file" label={text.referenceLabel} file={files.reference} error={errors.reference} onFile={setFile('reference')} text={text} />
-          <FilePicker id="reh-file" label={text.rehearsalLabel} file={files.rehearsal} error={errors.rehearsal} onFile={setFile('rehearsal')} text={text} />
+          <FilePicker id="ref-file" label={text.referenceLabel} file={files.reference} error={errors.reference || (uploadError?.field === 'reference' ? uploadError.code : null)} onFile={setFile('reference')} text={text} />
+          <FilePicker id="reh-file" label={text.rehearsalLabel} file={files.rehearsal} error={errors.rehearsal || (uploadError?.field === 'rehearsal' ? uploadError.code : null)} onFile={setFile('rehearsal')} text={text} />
         </div>
         <label className="check">
           <input id="video-consent" name="consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
