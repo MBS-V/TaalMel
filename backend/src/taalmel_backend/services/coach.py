@@ -222,6 +222,34 @@ def parse_model_json(text: str, allowed_counts: set[int], lang: str) -> dict:
 # ---------------------------------------------------------------------------
 # Service
 # ---------------------------------------------------------------------------
+
+def parse_model_summary(text: str, lang: str) -> str:
+    try:
+        data = json.loads(text.strip())
+    except json.JSONDecodeError as exc:
+        raise CoachProviderError(
+            "bedrock_malformed_output", "invalid summary JSON"
+        ) from exc
+
+    if not isinstance(data, dict) or set(data) != {"summary"}:
+        raise CoachProviderError(
+            "bedrock_malformed_output", "unexpected summary format"
+        )
+
+    summary = data["summary"]
+    if not isinstance(summary, str) or not summary.strip() or len(summary) > 600:
+        raise CoachProviderError(
+            "bedrock_malformed_output", "invalid summary text"
+        )
+
+    if lang == "hi" and not DEVANAGARI.search(summary):
+        raise CoachProviderError(
+            "bedrock_wrong_language", "answer was not in Hindi"
+        )
+
+    return summary.strip()
+
+
 class CoachService:
     def __init__(self, settings, table, templates: Templates, provider=None):
         self.settings = settings
@@ -238,7 +266,7 @@ class CoachService:
     @staticmethod
     def _version(result: dict) -> str:
         raw = json.dumps({k: result.get(k) for k in ("job_id", "created_at", "summary")}, sort_keys=True)
-        return hashlib.sha256(("grounded-notes-v2:" + raw).encode()).hexdigest()[:12]
+        return hashlib.sha256(("summary-only-v3:" + raw).encode()).hexdigest()[:12]
 
     def coach(self, session_id: str, job_id: str, result: dict, lang: str) -> dict:
         self.check_language(lang)
@@ -266,12 +294,12 @@ class CoachService:
                 system = self.templates.prompt["system"].replace("{language_name}", t["language_name"])
                 user = (self.templates.prompt["user"].replace("{language_name}", t["language_name"])
                         .replace("{data}", json.dumps(findings, ensure_ascii=False)))
-                answer = parse_model_json(provider.complete(system, user), allowed, lang)
+                summary = parse_model_summary(provider.complete(system, user), lang)
                 grounded = template_coaching(result, lang, t)
                 out.update(
                     source="bedrock",
                     model_id=provider.model_id,
-                    summary=answer["summary"],
+                    summary=summary,
                     notes=grounded["notes"],
                 )
             except CoachProviderError as exc:
