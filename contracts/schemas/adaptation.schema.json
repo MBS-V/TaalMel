@@ -32,6 +32,7 @@
     "selected": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["move_id", "name", "difficulty", "coaching", "provenance", "continuity", "fitted_duration_sec"]}]},
     "preview": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["fps", "beat_times_sec", "original_frames", "alternative_frames"], "properties": {"fps": {"type": "number"}, "beat_times_sec": {"type": "array", "items": {"type": "number"}}, "original_frames": {"type": "array", "items": {"$ref": "#/$defs/frame"}}, "alternative_frames": {"type": "array", "items": {"$ref": "#/$defs/frame"}}}}]},
     "no_match_reason": {"type": ["string", "null"]},
+    "warnings": {"type": "array", "items": {"type": "string"}, "description": "Plain-language notes about timing limits (no beat information, or the rehearsal music offset is unknown). A move can still be selected when this is non-empty."},
     "explanation": {"type": "object"}
   }
 }
