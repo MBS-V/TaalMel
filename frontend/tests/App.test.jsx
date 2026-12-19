@@ -101,7 +101,7 @@ describe('Frontend regression tests', () => {
     const timeline = await openResults(user)
     await user.click(await selectSection(user, timeline))
 
-    expect(await screen.findByText('Music offset is unknown')).toBeInTheDocument()
+    expect(await screen.findByText(/rehearsal's music offset is unknown/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Side step with clap' })).toBeInTheDocument()
   })
 

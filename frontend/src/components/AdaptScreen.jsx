@@ -21,7 +21,13 @@ export default function AdaptScreen({ adaptation, lang, text, decision, onDecisi
           <h3>{text.warnings}</h3>
           <ul>
             {adaptation.warnings.map((warning, i) => (
-              <li key={i}>{warning}</li>
+              <li key={i}>
+                {warning.startsWith('No beat information')
+                  ? text.warnNoBeats
+                  : warning.includes('offset is unknown')
+                    ? text.warnNoOffset
+                    : warning}
+              </li>
             ))}
           </ul>
         </section>

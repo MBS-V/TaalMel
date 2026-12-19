@@ -57,7 +57,7 @@ export default function ResultsScreen({ result, coaching, coachingFailed, poses,
           </button>
           <label className="field inline">
             <span>{text.sectionLength}</span>
-            <select value={length} onChange={(e) => { setLength(Number(e.target.value)); setSelection(null) }}>
+            <select id="section-length" name="sectionLength" value={length} onChange={(e) => { setLength(Number(e.target.value)); setSelection(null) }}>
               {[2, 4, 8].map((n) => <option key={n} value={n}>{n} {text.counts}</option>)}
             </select>
           </label>

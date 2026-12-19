@@ -4,7 +4,7 @@ export default function LanguageSelect({ value, onChange, label }) {
   return (
     <label className="lang-select">
       <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <select id="app-language" name="language" value={value} onChange={(e) => onChange(e.target.value)}>
         {LANGUAGES.map((l) => (
           <option key={l.code} value={l.code}>{l.label}</option>
         ))}
