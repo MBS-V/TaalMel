@@ -19,6 +19,8 @@ export default function App({ client: injectedClient }) {
   const [steps, setSteps] = useState(undefined)
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState(null)
+  const [uploadError, setUploadError] = useState(null)
+  const [uploadKey, setUploadKey] = useState(0)
   const [busy, setBusy] = useState(false)
   const [busyMessage, setBusyMessage] = useState(null)
   const [run, setRun] = useState(null) // { jobId, result, poses, videos, isSample, timing }
@@ -62,6 +64,7 @@ export default function App({ client: injectedClient }) {
     if (abortRef.current && !abortRef.current.signal.aborted) return null
     abortRef.current = new AbortController()
     setError(null)
+    setUploadError(null)
     setProgress(null)
     setScreen('processing')
     return abortRef.current.signal
@@ -90,15 +93,18 @@ export default function App({ client: injectedClient }) {
     const signal = begin()
     if (!signal) return
     setSteps(undefined)
+    let activeFile = 'reference'
     try {
       setStage('extracting_reference')
       const reference = await extractPosesFromFile(files.reference, { onProgress: (p) => { if (!signal.aborted) setProgress(p) }, signal })
       if (signal.aborted) return
       setProgress(null)
+      activeFile = 'rehearsal'
       setStage('extracting_rehearsal')
       const rehearsal = await extractPosesFromFile(files.rehearsal, { onProgress: (p) => { if (!signal.aborted) setProgress(p) }, signal })
       if (signal.aborted) return
       setProgress(null)
+      activeFile = null
       const inputs = {
         referencePose: reference, rehearsalPose: rehearsal,
         referenceVideo: useMusic ? files.reference : undefined, rehearsalVideo: useMusic ? files.rehearsal : undefined
@@ -110,7 +116,15 @@ export default function App({ client: injectedClient }) {
       setAdaptation(null)
       setPracticeResult(null)
       setScreen('results')
-    } catch (e) { fail(e, signal) } finally {
+    } catch (e) {
+      if (!signal.aborted && activeFile &&
+          ['video_too_long', 'video_unreadable'].includes(e.code)) {
+        setUploadError({ field: activeFile, code: e.code })
+        setScreen('upload')
+      } else {
+        fail(e, signal)
+      }
+    } finally {
       if (abortRef.current?.signal === signal) abortRef.current = null
     }
   }, [client])
@@ -183,7 +197,18 @@ export default function App({ client: injectedClient }) {
     } catch (e) { if (!signal.aborted) setError(e) } finally { finishAction(controller) }
   }
 
+  const cancelAnalysis = () => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setProgress(null)
+    setError(null)
+    setUploadError(null)
+    setScreen('upload')
+  }
+
   const reset = () => {
+    setUploadKey((k) => k + 1)
+    setUploadError(null)
     abortRef.current?.abort()
     abortRef.current = null
     actionRef.current?.abort()
@@ -237,9 +262,18 @@ export default function App({ client: injectedClient }) {
           </div>
         )}
 
-        {screen === 'upload' && <UploadScreen text={text} mode={client.mode} onAnalyse={startAnalyse} onSample={startSample} />}
+        {(screen === 'upload' || screen === 'processing') && (
+          <div hidden={screen !== 'upload'}>
+            <UploadScreen key={uploadKey} text={text}
+              mode={client.mode} onAnalyse={startAnalyse}
+              onSample={startSample} uploadError={uploadError}
+              onClearUploadError={(field) => setUploadError(
+                (e) => e?.field === field ? null : e
+              )} />
+          </div>
+        )}
         {screen === 'processing' && (
-          <ProcessingScreen stage={stage} progress={progress} text={text} onCancel={reset}
+          <ProcessingScreen stage={stage} progress={progress} text={text} onCancel={cancelAnalysis}
             steps={steps} />
         )}
         {screen === 'results' && run && (

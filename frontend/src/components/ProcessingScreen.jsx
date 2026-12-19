@@ -22,6 +22,12 @@ export default function ProcessingScreen({
         <span>{text.stages[stage] || text.pleaseWait}</span>
       </div>
 
+      {['extracting_reference', 'extracting_rehearsal', 'uploading'].includes(stage) && (
+        <p className="notice" role="note">
+          {text.keepScreenOpen}
+        </p>
+      )}
+
       {progress != null && (
         <progress
           className="progress-bar"
