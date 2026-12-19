@@ -56,7 +56,7 @@ test results above are retained for transparency.
 | Check | Result |
 |---|---|
 | Frontend automated tests after PR #14 | 30 passed |
-| Python automated tests after PR #9 | 164 passed |
+| Python automated tests after PR #9 | 164 passed, 1 skipped |
 | Deployed AWS smoke checks | 17/17 passed |
 | Docker image build | Successful |
 | Frontend production build | Successful |
@@ -76,6 +76,8 @@ test results above are retained for transparency.
 - Region: ap-southeast-2 (Sydney)
 - Frontend: https://taalmel.amplify.app
 - Analysis implementation: real
+- Bedrock model: Amazon Nova Lite (`apac.amazon.nova-lite-v1:0`)
+- Final synthetic-fixture smoke test: English and Hindi summaries returned without fallback
 - Coaching: Amazon Bedrock summary + measurement-based movement tips
 
 ### Remaining verification limitations

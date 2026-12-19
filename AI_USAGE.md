@@ -9,19 +9,18 @@ The Winter Hacks rules allow AI coding tools and require the team to **list the 
 | Claude (Anthropic) | Bhavagna | 13-16 Dec 2026 (before the event) | Idea brainstorming, planning documents and workload distribution (planning only, no project code) | none in the repo |
 | ChatGPT (OpenAI) | Mehak | 17-19 Dec 2026 | Assisted frontend development, debugging, Hindi localization integration, responsive design, MediaPipe reliability, regression tests, GitHub workflows, Amplify deployment and submission documentation | Frontend modifications, tests and documentation |
 | Claude (Anthropic), claude.ai app | Bhavagna | 18-19 Dec 2026 | Helped write the validation tools (analysis/tools: _common.py, make_derived_fixtures.py, run_validation.py, audio_check.py, summarize_result.py), the adaptation warnings in adapt.py, the library tools (list_counts.py, cut_move_from_pose.py), the coaching text for the real move, HANDOFF.md evidence text, test plans and PR reviews. All results were run and checked by Bhavagna on her own laptop and real recordings | analysis/tools/*, library/tools/*, warning logic in adapt.py, parts of analysis/HANDOFF.md |
-
-Diksha's development-tool disclosure is pending confirmation.
+| ChatGPT (OpenAI) | Diksha | 15-19 Dec 2026 | Project planning, backend debugging, AWS SAM deployment, S3 and CORS fixes, Bedrock integration, coaching validation, regression tests and GitHub workflows | Backend and infrastructure assistance; exact AI-generated files not separately specified |
 
 **Human responsibility:** each teammate has reviewed, run, tested and modified the code in their area, and can explain it:
 - [x] Bhavagna - `analysis/`, `library/`
-- [ ] Diksha - `backend/`, `infra/`
+- [x] Diksha - `backend/`, `infra/`
 - [x] Mehak - `frontend/`, `contracts/coaching/`
 Record significant human changes in the git history (commit messages) and summarise them in the writeup.
 
 ## B. AI services INSIDE the product (runtime)
 | Service | Role | Data it receives |
 |---|---|---|
-| Amazon Bedrock (model ID pending Diksha's confirmation) | generates English and Hindi coaching summaries and rephrases the adaptation summary; count-by-count movement tips are measurement-based | structured findings only (count numbers, joint names, directions, lag in ms). No video, images or pose coordinates |
+| Amazon Bedrock (Amazon Nova Lite: `apac.amazon.nova-lite-v1:0`) | generates English and Hindi coaching summaries and rephrases the adaptation summary; count-by-count movement tips are measurement-based | structured findings only (count numbers, joint names, directions, lag in ms). No video, images or pose coordinates |
 | MediaPipe Pose Landmarker (Google, open-source model) | finds 33 body landmarks in each video frame, in the browser | the video frames, on the user's device |
 
 Bedrock output is validated and labelled in the UI ("Amazon Bedrock summary with measurement-based movement guidance" vs "Standard tips..."). Template text is never presented as AI-generated, and AI text is never presented as human-written.

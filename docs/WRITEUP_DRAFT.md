@@ -26,8 +26,7 @@ hard sections of three different people.
 The engine also refused an unsuitable floor-work adaptation
 when no candidate satisfied the continuity threshold.
 
-Automated verification: 30 frontend tests, 164 Python tests,
-and 17/17 deployed AWS smoke checks passed.
+Automated verification: 30 frontend tests and 164 Python tests passed (one Python test skipped). All 17 deployed AWS smoke checks passed.
 English and Hindi coaching, combining Amazon Bedrock summaries with measurement-based movement tips, was verified on real videos
 through the deployed Amplify application.
 
@@ -40,11 +39,45 @@ Tested on a physical Android phone (Chrome); issues #11 and #12 found and fixed 
 | Amazon API Gateway (HTTP API) | HTTPS API with CORS and throttling |
 | AWS Lambda (container images) | API + asynchronous analysis worker running our Python engine |
 | Amazon DynamoDB | sessions, job status, coaching cache |
-| Amazon Bedrock | generates bilingual coaching summaries from structured findings; count-by-count movement tips are measurement-based; never receives video |
+| Amazon Bedrock (Amazon Nova Lite: `apac.amazon.nova-lite-v1:0`) | generates bilingual coaching summaries from structured findings; count-by-count movement tips are measurement-based; never receives video |
 | AWS SAM | infrastructure as code (`infra/template.yaml`) |
 | AWS Amplify Hosting | frontend hosting with CI from GitHub |
 | Amazon CloudWatch | logs (7-day retention) |
-Cost during the hackathon: [[from Billing]].
+Cost during the hackathon: AWS Cost Explorer reported a net
+cost of $0.00 for 17-19 December 2026, checked at 11:17 PM IST
+on 19 December. This figure is provisional due to possible
+billing delays.
+
+## Backend and AWS infrastructure
+
+TaalMel uses a serverless architecture deployed in the AWS
+Sydney region (ap-southeast-2).
+
+- Amazon API Gateway provides HTTPS endpoints with CORS and request throttling.
+- AWS Lambda uses separate containerized API and asynchronous analysis worker functions.
+- Amazon S3 provides private storage with presigned uploads, encryption and a three-day expiration policy.
+- Amazon DynamoDB stores sessions, job status and coaching cache.
+- Amazon Bedrock uses Amazon Nova Lite (`apac.amazon.nova-lite-v1:0`) for English and Hindi coaching summaries and adaptation explanations.
+- Detailed movement corrections are generated deterministically from measured findings.
+- Bedrock never receives original videos or pose coordinates.
+- AWS SAM and Docker provide reproducible infrastructure and container deployments.
+- Amazon CloudWatch provides monitoring and diagnostic logs with seven-day retention.
+
+### Implementation and debugging
+
+Resolved regional S3 upload errors, browser CORS failures,
+inconsistent coaching score rounding, inaccurate AI-generated
+movement corrections and malformed Bedrock JSON responses.
+Added regression tests and preserved template-based fallback
+for unavailable or invalid AI responses.
+
+### Backend verification
+
+- 164 Python tests passed, with one skipped.
+- All 17 deployed AWS smoke checks passed.
+- English and Hindi Bedrock coaching returned successfully without fallback in the final synthetic-fixture smoke test.
+- Session authentication and cross-session file isolation were verified.
+- The frontend is connected to the deployed AWS backend through Amplify.
 
 ## Limitations (honest)
 2D angles from one camera; one dancer per clip; thresholds are engineering defaults, not tuned on real data, not a validated accuracy figure; Tamil and other languages are not yet reviewed; the movement library is small (7 moves, including 1 consented recorded move and 6 synthetic moves).
@@ -86,7 +119,10 @@ ChatGPT (OpenAI) was used by Mehak for frontend development,
 debugging, localization, responsive design, regression testing,
 deployment guidance and submission documentation.
 
-Diksha's development-tool disclosure is pending confirmation.
+ChatGPT (OpenAI) was also used by Diksha for project planning,
+backend debugging, AWS SAM deployment, S3 and CORS fixes,
+Bedrock integration, coaching validation, regression tests
+and GitHub workflows.
 
 At runtime, TaalMel uses Amazon Bedrock for bilingual coaching
 summaries and MediaPipe Pose Landmarker for browser-based pose

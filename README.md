@@ -39,7 +39,7 @@ the deployed AWS backend in ap-southeast-2 (Sydney).
 | Check | Result |
 |---|---|
 | Frontend automated tests | 30 passed |
-| Python automated tests | 164 passed |
+| Python automated tests | 164 passed, 1 skipped |
 | Deployed AWS smoke checks | 17/17 passed |
 | Frontend production build | Successful |
 | English and Hindi coaching: Amazon Bedrock summary + measurement-based movement tips | Verified on real videos |
