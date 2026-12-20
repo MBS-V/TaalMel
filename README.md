@@ -85,8 +85,7 @@ cd frontend; npm install; npm run dev                          # terminal 3 -> h
 | `docs/` | guides, deployment, testing, compliance, demo | all |
 
 ## Key documents
-[START_HERE](docs/START_HERE.md) - [Architecture](docs/ARCHITECTURE.md) - [Analysis method](docs/ANALYSIS_METHOD.md) - [API](docs/API.md) - [AWS deployment](docs/AWS_DEPLOYMENT.md) - [Testing](docs/TESTING.md) - [Troubleshooting](docs/TROUBLESHOOTING.md) - [Security & privacy](docs/SECURITY_PRIVACY.md) - [Costs](docs/COST_ESTIMATE.md) - [Demo script](docs/DEMO_SCRIPT.md) - [Judging alignment](docs/JUDGING_ALIGNMENT.md) - [Hackathon compliance](docs/HACKATHON_COMPLIANCE.md) - [Decisions](docs/DECISIONS.md) - [Traceability](docs/REQUIREMENTS_TRACEABILITY.md) - [Status](PROJECT_STATUS.md) - [Test report](TEST_REPORT.md) - [AI usage](AI_USAGE.md) - [Third-party notices](THIRD_PARTY_NOTICES.md)
-Teammate guides: [Bhavagna](docs/BHAVAGNA_GUIDE.md) - [Diksha](docs/DIKSHA_GUIDE.md) - [Mehak](docs/MEHAK_GUIDE.md)
+[START_HERE](docs/START_HERE.md) - [Architecture](docs/ARCHITECTURE.md) - [Analysis method](docs/ANALYSIS_METHOD.md) - [API](docs/API.md) - [AWS deployment](docs/AWS_DEPLOYMENT.md) - [Testing](docs/TESTING.md) - [Troubleshooting](docs/TROUBLESHOOTING.md) - [Security & privacy](docs/SECURITY_PRIVACY.md) - [Costs](docs/COST_ESTIMATE.md) - [Demo script](docs/DEMO_SCRIPT.md) - [Decisions](docs/DECISIONS.md) - [Test report](TEST_REPORT.md) - [AI usage](AI_USAGE.md) - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Honesty notes
 - Sample data in this repo is **synthetic stick figures**, labelled as such everywhere.

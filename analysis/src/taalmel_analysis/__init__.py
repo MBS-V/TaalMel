@@ -1,7 +1,7 @@
 """TaalMel analysis engine: pose comparison, timing and adaptive choreography.
 
 Pure Python + NumPy/SciPy/librosa. No AWS, no network, no frontend.
-Owner: Bhavagna (see docs/BHAVAGNA_GUIDE.md).
+Owner: Bhavagna.
 """
 
 __version__ = "0.1.0"
