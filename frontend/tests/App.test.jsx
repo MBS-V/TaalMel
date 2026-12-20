@@ -88,6 +88,37 @@ describe('Frontend regression tests', () => {
     return screen.getByRole('button', { name: /Find a simpler move/ })
   }
 
+
+  it('scrolls to the comparison player when a coaching tip is clicked', async () => {
+    const user = userEvent.setup()
+    render(<App client={fakeClient()} />)
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /No videos yet/ }),
+      'rehearsal_wrong_arm'
+    )
+    await openResults(user)
+
+    const tip = await screen.findByRole('button', {
+      name: /Count 10: lift your left arm a little higher/i
+    })
+
+    const player = screen.getByRole('region', {
+      name: 'Video comparison'
+    })
+
+    const scroll = vi.fn()
+    player.parentElement.scrollIntoView = scroll
+
+    await user.click(tip)
+
+    expect(scroll).toHaveBeenCalledTimes(1)
+    expect(scroll).toHaveBeenCalledWith({
+      block: 'start',
+      behavior: 'auto'
+    })
+  })
+
   it('displays adaptation warnings without hiding the suggested move', async () => {
     const user = userEvent.setup()
     const client = fakeClient()

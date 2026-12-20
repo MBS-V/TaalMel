@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import CountTimeline from './CountTimeline.jsx'
 import DualPlayer from './DualPlayer.jsx'
 import FeedbackList from './FeedbackList.jsx'
 import ScoreCards from './ScoreCards.jsx'
 
 export default function ResultsScreen({ result, coaching, coachingFailed, poses, videos, text, onFlag, busy }) {
+  const playerRef = useRef(null)
   const [current, setCurrent] = useState(null)
   const [seek, setSeek] = useState(null)
   const [flagging, setFlagging] = useState(false)
@@ -37,6 +38,7 @@ export default function ResultsScreen({ result, coaching, coachingFailed, poses,
       {result.mirror.detected && <p className="notice">{text.mirrored}</p>}
       {result.summary.counts_low_confidence > 0 && <p className="notice">{text.lowConfidenceCounts(result.summary.counts_low_confidence)}</p>}
 
+      <div ref={playerRef}>
       <DualPlayer
         reference={{ pose: poses.reference, videoUrl: videos?.reference }}
         rehearsal={{ pose: poses.rehearsal, videoUrl: videos?.rehearsal }}
@@ -46,6 +48,8 @@ export default function ResultsScreen({ result, coaching, coachingFailed, poses,
         mirrored={result.mirror.detected}
         text={text}
       />
+
+      </div>
 
       <section className="card">
         <h3>{text.timeline}</h3>
@@ -67,7 +71,16 @@ export default function ResultsScreen({ result, coaching, coachingFailed, poses,
         </div>
       </section>
 
-      {!coachingFailed && <FeedbackList coaching={coaching} text={text} onCount={(n) => { const c = counts.find((x) => x.count === n); if (c) goTo(c) }} />}
+      {!coachingFailed && <FeedbackList coaching={coaching} text={text} onCount={(n) => {
+        const c = counts.find((x) => x.count === n)
+        if (c) {
+          goTo(c)
+          playerRef.current?.scrollIntoView?.({
+            block: 'start',
+            behavior: 'auto'
+          })
+        }
+      }} />}
 
       {result.warnings?.length > 0 && (
         <section className="card warnings">
