@@ -1,4 +1,6 @@
-# Validation procedure (fill in with REAL measurements only)
+# Validation procedure
+
+> **Results:** the team ran this procedure on three real, consented recordings (17-20 Dec 2026). The measured results, including misses and limitations, are in [`analysis/HANDOFF.md`](../analysis/HANDOFF.md) and summarised in the writeup. The tables below are the blank procedure template.
 
 Synthetic fixtures check that the code finds planted differences. They are a **smoke test, not proof of real-world accuracy.** Report what you actually measure on your own clips, including misses.
 

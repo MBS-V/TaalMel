@@ -56,6 +56,7 @@ test results above are retained for transparency.
 | Check | Result |
 |---|---|
 | Frontend automated tests after PR #14 | 30 passed |
+| Frontend automated tests after PR #16 (final `main`) | 31 passed |
 | Python automated tests after PR #9 | 164 passed, 1 skipped |
 | Deployed AWS smoke checks | 17/17 passed |
 | Docker image build | Successful |

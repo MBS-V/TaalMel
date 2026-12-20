@@ -1,11 +1,10 @@
-# Replace the placeholders with your real GitHub usernames (keep the @).
 # A pull request that touches these paths asks the owner for a review.
-/analysis/                @BHAVAGNA_GITHUB_USERNAME
-/library/                 @BHAVAGNA_GITHUB_USERNAME
-/backend/                 @DIKSHA_GITHUB_USERNAME
-/infra/                   @DIKSHA_GITHUB_USERNAME
-/frontend/                @MEHAK_GITHUB_USERNAME
-/contracts/coaching/      @MEHAK_GITHUB_USERNAME
+/analysis/                @MBS-V
+/library/                 @MBS-V
+/backend/                 @SilentAbstractDebugger
+/infra/                   @SilentAbstractDebugger
+/frontend/                @Mehak1426
+/contracts/coaching/      @Mehak1426
 # Shared contracts: any change needs everyone to agree.
-/contracts/schemas/       @BHAVAGNA_GITHUB_USERNAME @DIKSHA_GITHUB_USERNAME @MEHAK_GITHUB_USERNAME
-/contracts/openapi.yaml   @BHAVAGNA_GITHUB_USERNAME @DIKSHA_GITHUB_USERNAME @MEHAK_GITHUB_USERNAME
+/contracts/schemas/       @MBS-V @SilentAbstractDebugger @Mehak1426
+/contracts/openapi.yaml   @MBS-V @SilentAbstractDebugger @Mehak1426
