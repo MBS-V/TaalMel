@@ -15,7 +15,7 @@
 
 ## Third-party processing the user should know about
 - **MediaPipe Tasks (browser):** according to its bundled NOTICE (`frontend/node_modules/@mediapipe/tasks-vision/NOTICE`), input images and video are processed **on the device** and are not sent to Google, but the library **sends API performance and usage metrics to Google**. The app footer says this. The NOTICE makes the app developer responsible for informed consent where the law requires it.
-- **Model file:** by default the browser downloads the pose model from Google's storage. Host it yourself to avoid that (`docs/MEHAK_GUIDE.md`).
+- **Model file:** by default the browser downloads the pose model from Google's storage. Host it yourself to avoid that (`scripts/download_models.ps1` / `.sh` download it into `models/`).
 - **Amazon Bedrock:** receives only structured findings (counts, joint names, directions, lag in ms), never video or pose coordinates.
 
 ## Consent and dignity

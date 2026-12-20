@@ -6,4 +6,4 @@
 - Never commit: `.env` files, AWS keys, `samconfig.toml`, videos, private pose files, `node_modules`, `.venv`.
 - Write commit messages that say what changed and why. Never rewrite or backdate history.
 - Record AI-tool use in `AI_USAGE.md` as you go.
-- Stuck for 60-90 minutes? Say so at the next standup and take the fallback in `docs/FOUR_DAY_PLAN.md`.
+- Stuck for 60-90 minutes? Say so at the next standup and agree a fallback.

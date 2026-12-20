@@ -212,7 +212,7 @@ git push -u origin HEAD
 ```
 
 ### Step 25. Run and change your module
-See your own guide: `docs/BHAVAGNA_GUIDE.md`, `docs/DIKSHA_GUIDE.md`, `docs/MEHAK_GUIDE.md`.
+Each folder has its own README (`analysis/`, `backend/`, `frontend/`); `docs/TESTING.md` lists the tests for each area.
 
 ### Step 26. Test your change before committing
 | Who | Command (from the repo root, venv active) | Expected |
