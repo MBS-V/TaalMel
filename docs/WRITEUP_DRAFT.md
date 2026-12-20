@@ -128,7 +128,7 @@ The reported measurements do not establish general accuracy.
 More recorded moves (with consent), more reviewed languages, group rehearsals, voice coaching.
 
 ## Team
-Bhavagna (analysis, adaptation, library, technical evidence) - Diksha (AWS, backend, Bedrock) - Mehak (frontend, wording, UX, video).
+Mallipeddi Bhavagna Sai (analysis, adaptation, move library, technical evidence) - Diksha Agrawal (AWS, backend, Bedrock) - Mehak Chawla (frontend, wording, UX, video editing).
 
 ## AI tools used
 **All project work happened during the event, 17-20 December 2026.** The repository, code and assets were created after 08:00 IST on 17 December; before that, the team only discussed the idea and wrote a plan.
