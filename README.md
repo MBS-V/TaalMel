@@ -1,6 +1,6 @@
 # TaalMel - the dance coach that adapts the dance to you
 
-**Winter Hacks 2026 (WeMakeDevs x AWS Builder Center)** - a multilingual, adaptive dance coach for families rehearsing sangeet and wedding dances this winter.
+**Winter Hacks 2026 (WeMakeDevs x AWS Builder Center)** - a bilingual, adaptive dance coach for families rehearsing sangeet and wedding dances this winter.
 
 Upload the reference dance and your rehearsal. TaalMel finds the dancer in both (in the browser), lines them up using the music, and shows **posture** and **timing** differences count by count, in **English or Hindi**. When a step is too hard, **flag the section**: TaalMel proposes a simpler move that fits the same counts, previews it side by side, and lets you accept it or keep the original, then practise against the new version.
 
@@ -82,7 +82,7 @@ cd frontend; npm install; npm run dev                          # terminal 3 -> h
 | `contracts/` | OpenAPI, JSON schemas, examples, coaching wording | all |
 | `tests/` | shared fixtures, contract tests, browser E2E | all |
 | `scripts/` | preflight, smoke tests, fixture generators | all |
-| `docs/` | guides, deployment, testing, compliance, demo | all |
+| `docs/` | guides, deployment, testing, compliance, demo | all | 
 
 ## Key documents
 [START_HERE](docs/START_HERE.md) - [Architecture](docs/ARCHITECTURE.md) - [Analysis method](docs/ANALYSIS_METHOD.md) - [API](docs/API.md) - [AWS deployment](docs/AWS_DEPLOYMENT.md) - [Testing](docs/TESTING.md) - [Troubleshooting](docs/TROUBLESHOOTING.md) - [Security & privacy](docs/SECURITY_PRIVACY.md) - [Costs](docs/COST_ESTIMATE.md) - [Demo script](docs/DEMO_SCRIPT.md) - [Decisions](docs/DECISIONS.md) - [Test report](TEST_REPORT.md) - [AI usage](AI_USAGE.md) - [Third-party notices](THIRD_PARTY_NOTICES.md)
