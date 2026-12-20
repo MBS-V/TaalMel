@@ -38,7 +38,7 @@ the deployed AWS backend in ap-southeast-2 (Sydney).
 
 | Check | Result |
 |---|---|
-| Frontend automated tests | 30 passed |
+| Frontend automated tests | 31 passed |
 | Python automated tests | 164 passed, 1 skipped |
 | Deployed AWS smoke checks | 17/17 passed |
 | Frontend production build | Successful |
@@ -90,6 +90,6 @@ cd frontend; npm install; npm run dev                          # terminal 3 -> h
 ## Honesty notes
 - Sample data in this repo is **synthetic stick figures**, labelled as such everywhere.
 - The initial codebase was generated with an AI tool during the event; see `AI_USAGE.md`.
-- Scores use engineering defaults, not a validated accuracy figure; see `docs/VALIDATION_PROCEDURE.md` for the team's measured results.
+- Scores use engineering defaults, not a validated accuracy figure; the team's measured results on three real, consented recordings are in `analysis/HANDOFF.md`.
 
-MIT licence. Built by Bhavagna, Diksha and Mehak.
+MIT licence. Built by Mallipeddi Bhavagna Sai, Diksha Agrawal and Mehak Chawla.
