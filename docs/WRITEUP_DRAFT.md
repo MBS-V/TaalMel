@@ -31,6 +31,27 @@ through the deployed Amplify application.
 
 Tested on a physical Android phone (Chrome); issues #11 and #12 found and fixed in PR #14, then successfully retested after deployment.
 
+## Analysis and adaptation
+
+TaalMel's analysis is deterministic Python: no model is trained, and the same inputs always give the same result. The only learned component is the pre-trained MediaPipe pose model in the browser.
+
+**From video to comparable poses.** MediaPipe returns 33 landmarks per frame (about 15 fps). Each pose is centred on the hips and scaled by torso length, so dancer size and distance from the camera matter less. TaalMel then computes 10 joint angles (shoulders, elbows, hips, knees, ankles). A landmark counts as visible at MediaPipe visibility 0.5 or above.
+
+**Counts come from the music.** Beats are found in the reference audio with librosa. The rehearsal is lined up by cross-correlating the two soundtracks, which also gives the start offset between the two recordings. If the songs do not match, timing is reported as unavailable rather than guessed. The user can also enter BPM, first beat and offset by hand; with no beat information at all, counts fall back to 1-second segments and the app says so.
+
+**Posture and timing are measured separately**, so one cannot hide the other:
+- *Posture:* dynamic time warping (DTW) aligns the two dances, but only within half a beat, so a late step is not "fixed" by the alignment. A joint is flagged when its mean error in a count is at least 25° (35° for ankles). Posture score = 100 × max(0, 1 − mean error / 60°).
+- *Timing:* measured on the original timestamps by correlating wrist and ankle speed around each count (±0.75 beat search, 2-beat context). A step within 0.15 of a beat is on time; weak or ambiguous correlations are reported as unavailable.
+- *Overall:* 0.7 × posture + 0.3 × timing, only when both are available.
+
+**Honest edge cases.** If fewer than 60% of the required joints are visible in a count, it is marked "not visible" and gets no score. Mirror detection compares the dancer with a left-right flipped copy; a mirrored match must be clearly better (ratio 0.8 and at least 2°) before TaalMel treats the learner as copying like a mirror.
+
+**The dance adapts.** For a flagged section, TaalMel describes it (difficulty, turns, arm and leg speed), keeps library moves with the same number of counts, lower difficulty and no turn, and ranks them by how closely their start and end poses match the surrounding dance. The chosen move is time-warped onto the section's beats and previewed side by side. If every candidate would start or end more than 45° away from the surrounding poses, no move is offered, because the switch would look abrupt. Timing problems never block a suggestion; they add a warning instead.
+
+**Move library.** 7 moves: 6 synthetic stick-figure moves and 1 move cut from a real, consented recording (counts 34-37, "Open-arm sway"). Library tools (`library/tools/list_counts.py`, `cut_move_from_pose.py`) let the team add more recorded moves with consent recorded in each file.
+
+**How we validated it.** We planted known changes into real pose data (half a beat late, mirrored, camera moved and jittered, body parts hidden) and checked that TaalMel reports exactly that change. Results across three real recordings are listed under "How it's built" above; full tables, including the second dancer performing the same routine, are in `analysis/HANDOFF.md`.
+
 ## Where AWS fits
 | Service | Role |
 |---|---|
@@ -110,21 +131,14 @@ More recorded moves (with consent), more reviewed languages, group rehearsals, v
 Bhavagna (analysis, adaptation, library, technical evidence) - Diksha (AWS, backend, Bedrock) - Mehak (frontend, wording, UX, video).
 
 ## AI tools used
-Claude (Anthropic, claude.ai) was used by Bhavagna for
-planning, initial codebase generation, validation tools,
-adaptation warnings, library tools, documentation and PR reviews.
+**All project work happened during the event, 17-20 December 2026.** The repository, code and assets were created after 08:00 IST on 17 December; before that, the team only discussed the idea and wrote a plan.
 
-ChatGPT (OpenAI) was used by Mehak for frontend development,
-debugging, localization, responsive design, regression testing,
-deployment guidance and submission documentation.
+- **Claude (Anthropic, claude.ai), used by Bhavagna.** 17 Dec: generated the initial codebase from the team's plan. 18-19 Dec: helped write the validation and library tools and the adaptation warnings, planned the real-recording tests, reviewed pull requests, and helped write up the bugs found in testing (#6 Bedrock fallback on real videos, #11 phone analysis breaking when leaving the app, #12 videos cleared after Cancel); all three were fixed by the team. 20 Dec: drafting help for the "Analysis and adaptation" section.
+- **ChatGPT (OpenAI), used by Mehak** (17-19 Dec): frontend development, debugging, localization, responsive design, regression testing, deployment guidance and submission documentation.
+- **ChatGPT (OpenAI), used by Diksha** (17-19 Dec; 15-16 Dec planning discussion only): backend debugging, AWS SAM deployment, S3 and CORS fixes, Bedrock integration, coaching validation, regression tests and GitHub workflows.
 
-ChatGPT (OpenAI) was also used by Diksha for project planning,
-backend debugging, AWS SAM deployment, S3 and CORS fixes,
-Bedrock integration, coaching validation, regression tests
-and GitHub workflows.
+Every result in this writeup was run and checked by the team on our own machines, phones and the live AWS deployment.
 
-At runtime, TaalMel uses Amazon Bedrock for bilingual coaching
-summaries and MediaPipe Pose Landmarker for browser-based pose
-extraction. Count-by-count movement tips are measurement-based.
+At runtime, TaalMel uses Amazon Bedrock for bilingual coaching summaries and MediaPipe Pose Landmarker for browser-based pose extraction. Count-by-count movement tips are measurement-based.
 
 See AI_USAGE.md for the detailed disclosure.
